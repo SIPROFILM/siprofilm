@@ -13,6 +13,7 @@ import Choice from '../components/ui/Choice'
 import UserBadge from '../components/ui/UserBadge'
 import TwoMonthCalendar from '../components/project/TwoMonthCalendar'
 import Carpeta, { carpetaCounts } from '../components/project/Carpeta'
+import Foto from '../components/project/Foto'
 import Aplicaciones from '../components/project/Aplicaciones'
 import ConvocatoriaFields, { toCarpetaConfig } from '../components/project/ConvocatoriaFields'
 import { crearCarpeta, loadCatalog, nombreConvocatoria } from '../lib/convocatorias'
@@ -265,7 +266,7 @@ export default function ProjectPage() {
               <Row label="Empresa">{org?.name}</Row>
             </div>
           </div>
-          <div className="cr-photo">Sin foto todavía</div>
+          <Foto program={program} canManage={canManage} onChange={v => setProgram(p => ({ ...p, foto_path: v }))} />
         </div>
 
         {/* Línea de estado */}
