@@ -331,3 +331,20 @@
 .cr-fx .s.ok{color:#3a9d5d}
 .cr-folds details details>summary .nm{font-weight:500}
 @media (max-width:720px){ .cr details.cr-fxd[open]{margin:6px -10px;padding:4px 10px 2px} }
+
+/* Equipo */
+.cr-eq{grid-template-columns:minmax(0,1fr) 230px 130px}
+.cr-eq .n small{display:block;color:var(--soft);font-size:10.5px;letter-spacing:.06em;text-transform:none}
+.cr-eq select,.cr-apnew select{font:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);padding:2px 0 3px;border-radius:0;cursor:pointer;max-width:100%}
+.cr-eqnew{grid-template-columns:minmax(0,1fr) 230px auto}
+.cr-eqnew small[role=alert]{color:var(--stop);font-size:11px;letter-spacing:.06em}
+/* Eliminar proyecto: discreto, al fondo */
+.cr-del{margin:10vh 0 0}
+.cr-del.open{display:grid;gap:12px;max-width:560px}
+.cr-del.open p{margin:0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;line-height:1.6}
+.cr-del.open input{font:inherit;font-size:13px;color:var(--black);background:transparent;border:0;border-bottom:1px solid var(--rule);padding:2px 0 3px;border-radius:0}
+.cr-del.open input:focus{outline:none;border-bottom-color:var(--stop)}
+.cr-del button[type=submit]:not(:disabled){color:var(--stop);border-bottom-color:var(--stop)}
+.cr-del button:disabled{opacity:.45;cursor:default}
+.cr-del + .cr-sig{padding-top:5vh}
+@media (max-width:720px){ .cr-eq,.cr-eqnew{grid-template-columns:1fr} .cr-eq .go{justify-content:flex-start} }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useOrg } from '../context/OrgContext'
@@ -16,6 +16,7 @@ import Carpeta, { carpetaCounts } from '../components/project/Carpeta'
 import Ficha from '../components/project/Ficha'
 import Material from '../components/project/Material'
 import Logos from '../components/project/Logos'
+import Equipo from '../components/project/Equipo'
 import Foto from '../components/project/Foto'
 import Aplicaciones from '../components/project/Aplicaciones'
 import ConvocatoriaFields, { toCarpetaConfig } from '../components/project/ConvocatoriaFields'
@@ -30,7 +31,7 @@ const GENERO  = { ficcion: 'Ficción', documental: 'Documental' }
 const RESULTADO = { preparacion: 'En preparación', registrada: 'Registrada', aprobada: 'Aprobada', no_aprobada: 'No aprobada', cancelada: 'Cancelada' }
 
 /* Página del proyecto: lo que ve todo el equipo.
-   La gestión de actividades de siempre vive en /programas/:id/gestion. */
+   Equipo y Eliminar viven aquí mismo; la pantalla de Gestión anterior ya no existe. */
 export default function ProjectPage() {
   const { id } = useParams()
   const { user } = useAuth()
@@ -45,6 +46,8 @@ export default function ProjectPage() {
   const [docs, setDocs]             = useState([])
   const [loading, setLoading]       = useState(true)
   const [saveError, setSaveError]   = useState('')
+  const [teamCount, setTeamCount]   = useState(null)
+  const navigate = useNavigate()
 
   useEffect(() => {
     let alive = true
@@ -262,7 +265,6 @@ export default function ProjectPage() {
               <button type="button" className="cr-linkbtn" onClick={() => setArchivado(!program.archivado)}>
                 {program.archivado ? 'Reactivar' : 'Archivar'}
               </button>
-              <Link to={`/programas/${id}/gestion`} className="cr-soft">Gestión</Link>
             </span>
           )}
         </div>
@@ -379,6 +381,12 @@ export default function ProjectPage() {
             </Fold>
           )}
 
+          {canManage && (
+            <Fold name="Equipo" count={teamCount === null ? 'Quién entra a esta página' : teamCount === 0 ? 'Solo tú' : `${teamCount} ${teamCount === 1 ? 'persona' : 'personas'}`}>
+              <Equipo programId={id} programName={program.name} onCount={setTeamCount} />
+            </Fold>
+          )}
+
           <Fold name="Ficha completa" count="Créditos y logline">
             <Ficha
               program={program} canManage={canManage} onUpdate={updateFicha}
@@ -406,9 +414,52 @@ export default function ProjectPage() {
           </Fold>
         </div>
 
+        {isMaster && <EliminarProyecto program={program} onDeleted={() => navigate('/')} />}
+
         <div className="cr-sig">SIPROFILM · {org?.name || 'Empresa por definir'}</div>
       </main>
     </div>
+  )
+}
+
+/* Eliminar el proyecto completo: solo la administradora, y hay que escribir el título. */
+function EliminarProyecto({ program, onDeleted }) {
+  const [open, setOpen] = useState(false)
+  const [texto, setTexto] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const coincide = texto.trim().toLowerCase() === program.name.trim().toLowerCase()
+
+  async function eliminar(e) {
+    e.preventDefault()
+    if (!coincide) return
+    setBusy(true); setErr('')
+    // Archivos del proyecto (foto, logos, PDFs). Si alguno no se puede borrar, no detiene lo demás.
+    try {
+      const bucket = supabase.storage.from('proyectos')
+      const rutas = [program.foto_path, ...(program.logos || []).map(l => l.path), ...(program.materiales || []).map(m => m.path)].filter(Boolean)
+      if (rutas.length) await bucket.remove(rutas)
+    } catch (_) { /* sigue */ }
+    await supabase.from('activities').delete().eq('program_id', program.id)
+    const { error } = await supabase.from('programs').delete().eq('id', program.id)
+    if (error) { console.error('Eliminar proyecto:', error); setBusy(false); return setErr('No se pudo eliminar. Intenta de nuevo.') }
+    onDeleted()
+  }
+
+  if (!open) {
+    return <p className="cr-rm cr-del"><button type="button" onClick={() => setOpen(true)}>Eliminar proyecto</button></p>
+  }
+  return (
+    <form className="cr-del open" onSubmit={eliminar}>
+      <p className="cr-stop">Se borra {program.name} con sus carpetas, documentos, equipo, foto y PDFs. No se puede deshacer. Los archivos de Drive no se tocan.</p>
+      <input type="text" value={texto} autoFocus placeholder={`Escribe ${program.name} para confirmar`} aria-label="Título del proyecto"
+             onChange={e => setTexto(e.target.value)} />
+      <span className="cr-rm" style={{ display: 'flex', gap: 22 }}>
+        <button type="submit" disabled={!coincide || busy}>{busy ? 'Eliminando…' : 'Eliminar para siempre'}</button>
+        <button type="button" onClick={() => { setOpen(false); setTexto(''); setErr('') }}>Cancelar</button>
+      </span>
+      {err && <p className="cr-err" role="alert">{err}</p>}
+    </form>
   )
 }
 

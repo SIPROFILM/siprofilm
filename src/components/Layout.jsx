@@ -7,13 +7,7 @@ import { useProjects } from '../hooks/useProjects'
 import CropMarks from './ui/CropMarks'
 
 const adminItems = [
-  { to: '/dashboard',     label: 'Dashboard'      },
-  { to: '/programas',     label: 'Programas'      },
-  { to: '/timeline',      label: 'Vista general'  },
-  { to: '/reporte',       label: 'Reporte status' },
-  { to: '/presupuesto',   label: 'Presupuesto'    },
-  { to: '/participantes', label: 'Participantes'  },
-  { to: '/configuracion', label: 'Configuración'  },
+  { to: '/configuracion', label: 'Configuración' },
 ]
 
 export default function Layout({ children }) {
@@ -82,8 +76,8 @@ export default function Layout({ children }) {
           </details>
         )}
 
-        {/* Administración: las pantallas de gestión de siempre */}
-        <details className="grp" open={adminItems.some(i => i.to === '/programas' ? location.pathname === '/programas' || location.pathname.endsWith('/gestion') : location.pathname.startsWith(i.to)) || undefined}>
+        {/* Administración: solo Configuración (empresas y etapas) */}
+        <details className="grp" open={adminItems.some(i => location.pathname.startsWith(i.to)) || undefined}>
           <summary><span className="nm">Administración</span></summary>
           <div style={{ margin: '6px 0 0 14px' }}>
             {orgs.length > 1 && activeOrg && (
@@ -95,7 +89,7 @@ export default function Layout({ children }) {
               </label>
             )}
             {adminItems.map(i => (
-              <NavLink key={i.to} to={i.to} end={i.to === '/programas'} className={smallCls}>{i.label}</NavLink>
+              <NavLink key={i.to} to={i.to} className={smallCls}>{i.label}</NavLink>
             ))}
           </div>
         </details>
