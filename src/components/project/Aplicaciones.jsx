@@ -30,7 +30,7 @@ export default function Aplicaciones({ items, canManage, onAdd, onRemove }) {
             <span className="n">{a.nombre}</span>
             <span className="f">{a.cierre ? shortDate(a.cierre) : 'Sin fecha'}</span>
             <span className="go">
-              {url && <a href={url} target="_blank" rel="noopener noreferrer">Abrir ↗</a>}
+              {url && <a className="open" href={url} target="_blank" rel="noopener noreferrer">Abrir ↗</a>}
               {canManage && (confirmId === a.id
                 ? <button type="button" onClick={() => { setConfirmId(null); onRemove(a) }}>Sí, quitar</button>
                 : <button type="button" onClick={() => setConfirmId(a.id)}>Quitar</button>)}

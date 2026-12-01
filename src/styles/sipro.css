@@ -168,9 +168,9 @@
 .cr-doc .f.late{color:var(--stop)}
 .cr-doc select{font:inherit;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:transparent;border:0;border-bottom:1px dotted var(--soft);padding:0 0 1px;border-radius:0;max-width:100%;cursor:pointer}
 /* Carpeta de convocatoria */
-.cr-fx{display:grid;grid-template-columns:68px minmax(0,1fr) 140px 96px 56px 60px;gap:12px;padding:7px 0;font-size:12.5px;align-items:baseline}
+.cr-fx{display:grid;grid-template-columns:68px minmax(0,1fr) 140px 96px 56px 84px;gap:12px;padding:7px 0;font-size:12.5px;align-items:baseline}
 .cr details summary.cr-fx{display:grid;padding:7px 0;font-size:12.5px;letter-spacing:.02em;justify-content:normal}
-.cr-fx.kid{grid-template-columns:68px minmax(0,1fr) 96px 56px 60px;font-size:12px}
+.cr-fx.kid{grid-template-columns:68px minmax(0,1fr) 96px 56px 84px;font-size:12px}
 .cr-fx .c{font-variant-numeric:tabular-nums;text-transform:uppercase;white-space:nowrap}
 .cr-fx .n{text-transform:uppercase;overflow-wrap:anywhere}
 .cr-fx .n small{color:var(--soft);font-size:10.5px;letter-spacing:.08em}
@@ -290,4 +290,6 @@
 
 /* Liga ya puesta: botón para abrir y botón para cambiarla */
 .cr-lk span{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
-.cr-lk a{color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:1px}
+/* "Abrir" es un botón: va circulado */
+.cr-lk a,.cr-fx .go a,.cr-ap a.open{display:inline-block;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:2px 11px 2px 12px;line-height:1.5;white-space:nowrap}
+.cr-lk a:hover,.cr-fx .go a:hover,.cr-ap a.open:hover{background:var(--ink);color:var(--paper)}
