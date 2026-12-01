@@ -34,19 +34,20 @@ export function buildGroups(docs) {
 }
 
 /* Campo de texto que guarda al salir, solo si cambió */
-function Field({ label, value, onSave, type = 'text', placeholder, validate, area = false }) {
+function Field({ label, value, onSave, type = 'text', placeholder, validate, area = false, autoFocus = false, onDone }) {
   const [v, setV] = useState(value || '')
   const [err, setErr] = useState('')
   useEffect(() => { setV(value || '') }, [value])
   function commit() {
     const next = v.trim()
-    if (next === (value || '')) return
+    if (next === (value || '')) { onDone?.(); return }
     if (next && validate && !validate(next)) { setErr('Debe ser una liga que empiece con https://'); return }
     setErr('')
     onSave(next || null)
+    onDone?.()
   }
   const props = {
-    value: v, placeholder,
+    value: v, placeholder, autoFocus,
     onChange: e => { setV(e.target.value); if (err) setErr('') },
     onBlur: commit,
   }
@@ -56,6 +57,25 @@ function Field({ label, value, onSave, type = 'text', placeholder, validate, are
       {area ? <textarea rows={2} {...props} /> : <input type={type} {...props} />}
       {err && <small role="alert">{err}</small>}
     </label>
+  )
+}
+
+/* Liga de Drive: una vez puesta, no se muestra la dirección, solo "Abrir" y "Editar". */
+function LinkField({ label, value, placeholder, onSave }) {
+  const [editing, setEditing] = useState(false)
+  const url = safeUrl(value)
+  if (!url || editing) {
+    return <Field label={label} value={value} placeholder={placeholder} validate={u => !!safeUrl(u)}
+                  autoFocus={editing} onSave={onSave} onDone={() => setEditing(false)} />
+  }
+  return (
+    <div className="cr-ed cr-lk">
+      <b>{label}</b>
+      <span>
+        <a href={url} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+        <button type="button" className="cr-linkbtn" onClick={() => setEditing(true)}>Editar</button>
+      </span>
+    </div>
   )
 }
 
@@ -147,10 +167,10 @@ function DocRow({ doc, perms, actions, isChild = false }) {
               <Field label="Responsables" value={doc.responsables} placeholder="Quién lo hace"
                      onSave={v => actions.update(doc, { responsables: v })} />
             )}
-            <Field label="Liga al editable" value={doc.liga_editable} placeholder="Pega aquí la liga de Drive"
-                   validate={isUrl} onSave={v => actions.update(doc, { liga_editable: v })} />
-            <Field label="Liga al final" value={doc.liga_final} placeholder="PDF o versión que se entrega"
-                   validate={isUrl} onSave={v => actions.update(doc, { liga_final: v })} />
+            <LinkField label="Liga al editable" value={doc.liga_editable} placeholder="Pega aquí la liga de Drive"
+                       onSave={v => actions.update(doc, { liga_editable: v })} />
+            <LinkField label="Liga al final" value={doc.liga_final} placeholder="PDF o versión que se entrega"
+                       onSave={v => actions.update(doc, { liga_final: v })} />
             <Field label="Notas" area value={doc.notas} placeholder="Qué falta, quién lo trae"
                    onSave={v => actions.update(doc, { notas: v })} />
           </>

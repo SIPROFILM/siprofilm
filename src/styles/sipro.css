@@ -287,3 +287,7 @@
 .cr-photo.has{background:transparent;border:0;aspect-ratio:auto;display:block}
 .cr-photo img{width:100%;height:auto;max-height:78vh;object-fit:contain;object-position:left top;display:block}
 .cr-photoact{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-top:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;min-height:18px}
+
+/* Liga ya puesta: botón para abrir y botón para cambiarla */
+.cr-lk span{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.cr-lk a{color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:1px}
