@@ -293,3 +293,33 @@
 /* "Abrir" es un botón: va circulado */
 .cr-lk a,.cr-fx .go a,.cr-ap a.open{display:inline-block;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:2px 11px 2px 12px;line-height:1.5;white-space:nowrap}
 .cr-lk a:hover,.cr-fx .go a:hover,.cr-ap a.open:hover{background:var(--ink);color:var(--paper)}
+
+/* Ficha editable */
+.cr-fi .cr-v .cr-linkbtn{margin-left:14px;font-size:10px;letter-spacing:.14em;opacity:.75}
+.cr-fi .cr-v input,.cr-fi .cr-v textarea,.cr-finew input,.cr-finew select{font:inherit;font-size:14px;color:var(--black);background:transparent;border:0;border-bottom:1px solid var(--rule);padding:2px 0 3px;border-radius:0;width:100%;min-width:0}
+.cr-fi .cr-v textarea{resize:vertical}
+.cr-fi .cr-v input:focus,.cr-fi .cr-v textarea:focus,.cr-finew input:focus,.cr-finew select:focus{outline:none;border-bottom-color:var(--ink);background:var(--wash)}
+.cr-fiadd{margin:18px 0 0 136px}
+.cr-finew{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px 18px;align-items:baseline;margin:18px 0 0 136px;max-width:620px}
+.cr-finew select{color:var(--ink);text-transform:uppercase;font-size:11px;letter-spacing:.08em;cursor:pointer}
+.cr-finew .acts{grid-column:1 / -1;display:flex;gap:22px}
+.cr-finew .acts button{font:inherit;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;background:none;border:0;border-bottom:1px dotted var(--soft);color:var(--soft);padding:0;cursor:pointer}
+.cr-finew .acts button[type=submit]{color:var(--ink);border-bottom:1px solid var(--ink)}
+.cr-finew .cr-err{grid-column:1 / -1}
+@media (max-width:720px){
+  .cr-fiadd,.cr-finew{margin-left:0}
+  .cr-finew{grid-template-columns:1fr}
+}
+
+/* Logos de casas productoras: una fila, en tinta azul */
+.cr-logos{display:flex;flex-wrap:wrap;align-items:center;gap:14px 30px;margin:26px 0 0 136px;font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;min-height:30px}
+.cr-logos .lg{display:inline-flex;align-items:center;gap:6px}
+.cr-logos .lg img{height:30px;width:auto;max-width:130px;object-fit:contain;display:block}
+.cr-logos .lg i{display:block;width:60px;height:30px;background:var(--wash)}
+.cr-logos .lg button{font:inherit;background:none;border:0;color:var(--soft);cursor:pointer;padding:0 2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.cr-logos .lg button:hover{color:var(--stop)}
+/* Material */
+.cr-mat{grid-template-columns:minmax(0,1fr) auto}
+.cr-mat .n small{margin-left:12px;color:var(--soft);font-size:10px;letter-spacing:.14em}
+.cr-matadd{gap:26px}
+@media (max-width:720px){ .cr-logos{margin-left:0} }

@@ -13,6 +13,9 @@ import Choice from '../components/ui/Choice'
 import UserBadge from '../components/ui/UserBadge'
 import TwoMonthCalendar from '../components/project/TwoMonthCalendar'
 import Carpeta, { carpetaCounts } from '../components/project/Carpeta'
+import Ficha from '../components/project/Ficha'
+import Material from '../components/project/Material'
+import Logos from '../components/project/Logos'
 import Foto from '../components/project/Foto'
 import Aplicaciones from '../components/project/Aplicaciones'
 import ConvocatoriaFields, { toCarpetaConfig } from '../components/project/ConvocatoriaFields'
@@ -141,7 +144,7 @@ export default function ProjectPage() {
   const left = daysUntil(closing)
 
   const driveUrl = safeUrl(program.google_drive_link)
-  const materialCount = (driveUrl ? 1 : 0) + (program.existing_materials ? 1 : 0)
+  const materialCount = (driveUrl ? 1 : 0) + (program.existing_materials ? 1 : 0) + (Array.isArray(program.materiales) ? program.materiales.length : 0)
 
   /* ---- Entregas (actividades de la gestión anterior) ---- */
   async function setStatus(activity, newStatus) {
@@ -224,6 +227,14 @@ export default function ProjectPage() {
     }
   }
 
+  // Ficha: guarda el cambio y, si falla, regresa a lo que había.
+  async function updateFicha(patch) {
+    const antes = program
+    setProgram(p => ({ ...p, ...patch }))
+    const { error } = await supabase.from('programs').update(patch).eq('id', id)
+    if (error) { console.error('Ficha:', error); setProgram(antes) }
+  }
+
   async function setArchivado(valor) {
     setSaveError('')
     const { error } = await supabase.from('programs').update({ archivado: valor }).eq('id', id)
@@ -265,6 +276,7 @@ export default function ProjectPage() {
               <Row label="Tipo">{tipo}</Row>
               <Row label="Empresa">{org?.name}</Row>
             </div>
+            <Logos program={program} canManage={canManage} onUpdate={updateFicha} />
           </div>
           <Foto program={program} canManage={canManage} onChange={v => setProgram(p => ({ ...p, foto_path: v }))} />
         </div>
@@ -368,33 +380,29 @@ export default function ProjectPage() {
           )}
 
           <Fold name="Ficha completa" count="Créditos y logline">
-            <div className="cr-block">
-              <Row label="Dirección">{program.director}</Row>
-              <Row label="Guion">{program.writers}</Row>
-              <Row label="Producción">{program.producer}</Row>
-              <Row label="Empresa">{org?.name}</Row>
-              <Row label="Tipo">{tipo}</Row>
-              <Row label="Género">{program.genre}</Row>
-              <Row label="Talento">{program.confirmed_talent}</Row>
-              <Row label="Etapa">{stageName}</Row>
-              <Row label="Inicio">{program.start_date ? shortDate(program.start_date) : ''}</Row>
-              <Row label="Cierre">{closing ? shortDate(closing) : ''}</Row>
-              <Row label="Distribución">{program.distribution_channel}</Row>
-              <Row label="Logline" plain>{program.logline}</Row>
-              <Row label="Sinopsis" plain>{program.synopsis}</Row>
-              <Row label="Qué falta" plain>{program.whats_needed}</Row>
-              <Row label="Estado" plain>{program.status_note}</Row>
-            </div>
+            <Ficha
+              program={program} canManage={canManage} onUpdate={updateFicha}
+              fijos={[
+                { label: 'Empresa', value: org?.name },
+                { label: 'Tipo', value: tipo },
+                { label: 'Etapa', value: stageName },
+                { label: 'Inicio', value: program.start_date ? shortDate(program.start_date) : '' },
+                { label: 'Cierre', value: closing ? shortDate(closing) : '' },
+              ]}
+            />
           </Fold>
 
           <Fold name="Material" count={materialCount === 0 ? 'Sin material' : `${materialCount} ${materialCount === 1 ? 'elemento' : 'elementos'}`}>
-            <div className="cr-block">
-              <Row label="Drive" plain>
-                {driveUrl ? <a href={driveUrl} target="_blank" rel="noopener noreferrer">Abrir carpeta ↗</a> : null}
-              </Row>
-              <Row label="Ya existe" plain>{program.existing_materials}</Row>
-            </div>
-            {materialCount === 0 && <p className="cr-note" style={{ margin: 0 }}>Todavía no hay ligas ni materiales registrados.</p>}
+            <Material program={program} canManage={canManage} onUpdate={updateFicha}>
+              {(driveUrl || program.existing_materials) ? (
+                <div className="cr-block" style={{ marginBottom: 10 }}>
+                  <Row label="Drive" plain>
+                    {driveUrl ? <a href={driveUrl} target="_blank" rel="noopener noreferrer">Abrir carpeta ↗</a> : null}
+                  </Row>
+                  <Row label="Ya existe" plain>{program.existing_materials}</Row>
+                </div>
+              ) : null}
+            </Material>
           </Fold>
         </div>
 
