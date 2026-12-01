@@ -63,9 +63,24 @@
 .cr-login form{display:flex;flex-direction:column;gap:22px;max-width:340px;margin-top:6vh}
 .cr-login h1{font-weight:400;font-size:clamp(34px,7vw,64px);line-height:1;margin:0;text-transform:uppercase;letter-spacing:.06em}
 
-/* Portada: la misma página en negativo (fondo azul, letras color papel) */
-.cr.cr-cover{--paper:#1b2bd0;--ink:#efeee8;--black:#efeee8;--soft:rgba(239,238,232,.6);--rule:rgba(239,238,232,.4);--wash:rgba(239,238,232,.1);--stop:#efeee8;min-height:100vh}
-.cr-cover input:-webkit-autofill{-webkit-text-fill-color:#efeee8;-webkit-box-shadow:0 0 0 100px #1b2bd0 inset;caret-color:#efeee8}
+/* Portada: negro, un bloque pequeño y centrado, como etiqueta de laboratorio */
+.cr.cr-cover{--paper:#0b0b0b;--ink:#efeee8;--black:#efeee8;--soft:rgba(239,238,232,.5);--rule:rgba(239,238,232,.28);--wash:rgba(239,238,232,.08);--stop:#efeee8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:60px 26px}
+.cr-tag{width:100%;max-width:280px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.cr-tag h1{font-weight:500;font-size:17px;letter-spacing:.14em;text-align:center;margin:0 0 30px;text-transform:uppercase}
+.cr-tag form{display:flex;flex-direction:column;gap:7px}
+.cr-tag .r{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:baseline}
+.cr-tag .r>span:first-child{font-weight:500}
+.cr-tag .r .dim{color:var(--soft)}
+.cr-tag input{width:100%;font:inherit;font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);padding:0 0 2px;border-radius:0;caret-color:var(--ink)}
+.cr-tag input:focus{outline:none;border-bottom-color:var(--ink)}
+.cr-tag input:-webkit-autofill{-webkit-text-fill-color:#efeee8;-webkit-box-shadow:0 0 0 100px #0b0b0b inset;caret-color:#efeee8}
+.cr-tag .go{text-align:center;margin-top:26px}
+.cr-tag .go button{font:inherit;font-weight:500;letter-spacing:.14em;text-transform:uppercase;background:none;border:0;border-bottom:1px solid var(--ink);color:var(--ink);padding:0 0 2px;cursor:pointer}
+.cr-tag .go button:disabled{opacity:.5;cursor:default}
+.cr-tag .go button:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.cr-tag .err{text-align:center;margin:14px 0 0;min-height:1.5em}
+.cr-tag .fine{text-align:center;margin-top:34px;font-size:8.5px;letter-spacing:.12em;line-height:1.35;color:var(--soft)}
+.cr-tag .fine b{display:block;font-weight:500;font-size:10.5px;color:var(--ink);letter-spacing:.1em;margin-bottom:10px}
 
 /* Estructura con menú lateral */
 .cr-shell{display:flex;height:100vh;overflow:hidden;background:var(--paper)}

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import CropMarks from '../components/ui/CropMarks'
 
+const MES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC']
+
 export default function Login() {
   const { signIn } = useAuth()
   const navigate   = useNavigate()
@@ -17,52 +19,61 @@ export default function Login() {
     setLoading(true)
     const { error: err } = await signIn(email, password)
     if (err) {
-      setError('Email o contraseña incorrectos.')
+      setError('Usuario o clave incorrectos.')
     } else {
       navigate('/')
     }
     setLoading(false)
   }
 
+  const now = new Date()
+  const fecha = `${String(now.getDate()).padStart(2, '0')} ${MES[now.getMonth()]} .${String(now.getFullYear()).slice(2)}`
+
   return (
     <div className="cr cr-cover">
       <CropMarks />
-      <main className="cr-wrap cr-login">
-        <div className="cr-top" style={{ padding: 0, marginBottom: '5vh' }}>
-          <span>Sistema de producción</span>
-        </div>
+      <main className="cr-tag">
         <h1>Siprofilm</h1>
 
         <form onSubmit={handleSubmit}>
-          <label className="cr-field">
-            <span>Usuario (email)</span>
+          <label className="r">
+            <span>Usuario</span>
             <input
               type="email"
               required
               autoComplete="username"
+              aria-label="Usuario (email)"
               value={email}
               onChange={e => setEmail(e.target.value)}
             />
           </label>
-          <label className="cr-field">
-            <span>Contraseña</span>
+          <label className="r">
+            <span>Clave</span>
             <input
               type="password"
               required
               autoComplete="current-password"
+              aria-label="Clave"
               value={password}
               onChange={e => setPassword(e.target.value)}
             />
           </label>
-
-          {error && <p className="cr-note cr-stop" role="alert" style={{ margin: 0, color: 'var(--stop)' }}>{error}</p>}
-
-          <div>
-            <button type="submit" className="cr-btn" disabled={loading}>
-              {loading ? 'Entrando…' : 'Entrar'}
-            </button>
+          <div className="r">
+            <span>Fecha</span>
+            <span className="dim">{fecha}</span>
           </div>
+
+          <div className="go">
+            <button type="submit" disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</button>
+          </div>
+          <p className="err" role="alert">{error}</p>
         </form>
+
+        <div className="fine">
+          <b>Sistema de producción</b>
+          Proyectos audiovisuales<br />
+          CAPRO {now.getFullYear()}©
+        </div>
       </main>
     </div>
   )
