@@ -31,7 +31,7 @@ const RESULTADO = { preparacion: 'En preparación', registrada: 'Registrada', ap
 export default function ProjectPage() {
   const { id } = useParams()
   const { user } = useAuth()
-  const { orgs, activeOrg, switchOrg } = useOrg()
+  const { orgs, activeOrg, switchOrg, isAdmin: isMaster } = useOrg()
   const { memberPrograms, userRole, isAdmin, loading: accessLoading } = useProgramAccess()
   const { stages, stageLabels } = useStages()
   const { typeLabels } = useProjectTypes()
@@ -326,7 +326,8 @@ export default function ProjectPage() {
                 </div>
                 <Carpeta docs={propios} perms={perms}
                          actions={{ ...docActions, add: args => docActions.add({ ...args, convocatoriaId: c.id }) }} />
-                {canManage && <QuitarCarpeta onConfirm={() => removeConv(c)} />}
+                {/* Borrar una carpeta completa: solo la administradora (SQL 016 lo respalda) */}
+                {isMaster && <QuitarCarpeta onConfirm={() => removeConv(c)} />}
               </Fold>
             )
           })}
