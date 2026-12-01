@@ -4,7 +4,7 @@
    Todo vive bajo .cr para no chocar con las pantallas que aún no se migran. */
 :root{
   --paper:#efeee8; --ink:#1b2bd0; --black:#141414;
-  --soft:rgba(27,43,208,.55); --rule:rgba(27,43,208,.3); --wash:rgba(27,43,208,.07);
+  --soft:#8b8982; --rule:rgba(20,20,20,.16); --wash:rgba(27,43,208,.07);
   --stop:#d02a1b;
   --mono:"DM Mono","IBM Plex Mono",Menlo,Consolas,monospace;
 }
@@ -323,3 +323,11 @@
 .cr-mat .n small{margin-left:12px;color:var(--soft);font-size:10px;letter-spacing:.14em}
 .cr-matadd{gap:26px}
 @media (max-width:720px){ .cr-logos{margin-left:0} }
+
+/* Tonos: el azul es el contenido; las etiquetas van en gris, lo listo se apaga
+   y el documento abierto queda sobre una sombra suave. */
+.cr details.cr-fxd[open]{background:rgba(27,43,208,.055);margin:6px -18px;padding:4px 18px 2px;border-radius:2px}
+.cr-fx:has(.s.ok) .n,.cr-fx:has(.s.ok) .c{color:var(--soft)}
+.cr-fx .s.ok{color:#3a9d5d}
+.cr-folds details details>summary .nm{font-weight:500}
+@media (max-width:720px){ .cr details.cr-fxd[open]{margin:6px -10px;padding:4px 10px 2px} }
