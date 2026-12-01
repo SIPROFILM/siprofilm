@@ -9,6 +9,9 @@ export const DOC_STATES = {
   no_aplica: 'No aplica',
 }
 
+/* Prioridad en semáforo: verde, amarillo, rojo */
+export const PRIORITY = { baja: 'baja', media: 'media', maxima: 'máxima' }
+
 function counts(docs) {
   const real = docs.filter(d => d.state !== 'no_aplica')
   return { total: real.length, done: real.filter(d => d.state === 'listo').length }
@@ -30,12 +33,12 @@ function StateLabel({ state }) {
 function DocRow({ doc, canEdit, onLink }) {
   const kids = doc.children || []
   const k = counts(kids)
-  const hasMore = doc.spec || doc.notes || kids.length > 0 || doc.cover || doc.editable_url || doc.final_url
+  const hasMore = doc.spec || doc.notes || kids.length > 0 || doc.editable_url || doc.final_url
   const head = (
     <>
       <span className="c">{doc.code}</span>
       <span className="n">
-        {doc.priority === 'maxima' && <i className="pri" title="Prioridad máxima" aria-label="Prioridad máxima" />}
+        {PRIORITY[doc.priority] && <i className={`pri ${doc.priority}`} title={`Prioridad ${PRIORITY[doc.priority]}`} aria-label={`Prioridad ${PRIORITY[doc.priority]}`} />}
         {doc.name}
         {kids.length > 0 && <small> · {k.done}/{k.total}</small>}
       </span>
@@ -51,12 +54,11 @@ function DocRow({ doc, canEdit, onLink }) {
       <div className="cr-fxin">
         {doc.spec && <p><b>Lo que pide</b>{doc.spec}</p>}
         {doc.notes && <p><b>Notas</b><span className="hand">{doc.notes}</span></p>}
-        {(doc.cover || doc.editable_url || doc.final_url) && (
+        {(doc.editable_url || doc.final_url) && (
           <p>
             <b>Archivos</b>
             {safeUrl(doc.editable_url) && <a href={safeUrl(doc.editable_url)} target="_blank" rel="noopener noreferrer">Editable ↗</a>}
             {safeUrl(doc.final_url) && <a href={safeUrl(doc.final_url)} target="_blank" rel="noopener noreferrer">Final ↗</a>}
-            {doc.cover && <span>Portada: {doc.cover === 'lista' ? 'lista' : doc.cover === 'no_aplica' ? 'no aplica' : 'falta'}</span>}
           </p>
         )}
         {kids.map(ch => <DocRow key={ch.code} doc={ch} canEdit={canEdit} onLink={onLink} />)}
@@ -68,7 +70,7 @@ function DocRow({ doc, canEdit, onLink }) {
 /**
  * Carpeta de una convocatoria: grupos (A, B…) con sus documentos.
  * groups: [{ key, name, docs: [{ code, name, who, state, priority, spec, notes,
- *            editable_url, final_url, cover, children: [...] }] }]
+ *            editable_url, final_url, children: [...] }] }]
  */
 export default function Carpeta({ groups, canEdit = false, onLink }) {
   return (
