@@ -148,9 +148,7 @@ export default function NuevoProyecto() {
                 <>
                   <Choice name="programas" multiple options={programasDisponibles} value={programas} onChange={setProgramas} />
                   <p className="cr-note">
-                    {programas.length === 0
-                      ? 'Sin marcar nada, el proyecto nace como desarrollo. La convocatoria se puede agregar después.'
-                      : 'Se pueden marcar las dos.'}
+                    Se pueden marcar las dos o ninguna. Sin convocatoria, el proyecto nace como desarrollo y se le agrega después.
                   </p>
                 </>
               )}
