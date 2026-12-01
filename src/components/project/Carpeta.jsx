@@ -1,6 +1,7 @@
-import { safeUrl } from '../../lib/project'
+import { useEffect, useState } from 'react'
+import { dayMonth, safeUrl, todayIso } from '../../lib/project'
 
-/* Estados de un documento de carpeta. Un solo camino, de izquierda a derecha. */
+/* Estados de un documento de carpeta: un solo camino, más "No aplica". */
 export const DOC_STATES = {
   pendiente: 'Sin empezar',
   proceso:   'En proceso',
@@ -10,73 +11,197 @@ export const DOC_STATES = {
 }
 
 /* Prioridad en semáforo: verde, amarillo, rojo */
-export const PRIORITY = { baja: 'baja', media: 'media', maxima: 'máxima' }
+export const PRIORITY = { baja: 'Baja', media: 'Media', maxima: 'Máxima' }
 
-function counts(docs) {
-  const real = docs.filter(d => d.state !== 'no_aplica')
-  return { total: real.length, done: real.filter(d => d.state === 'listo').length }
+export function carpetaCounts(docs) {
+  const real = docs.filter(d => d.estado !== 'no_aplica')
+  return { total: real.length, done: real.filter(d => d.estado === 'listo').length }
 }
 
-function Action({ doc, canEdit, onLink }) {
-  const url = safeUrl(doc.final_url) || safeUrl(doc.editable_url)
-  if (url) return <a href={url} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
-  if (doc.state === 'no_aplica' || !canEdit) return null
-  return <button type="button" onClick={e => { e.preventDefault(); onLink?.(doc) }}>Ligar</button>
+/* Agrupa los documentos de una convocatoria: grupos (A, B…) → documentos → sub-documentos */
+export function buildGroups(docs) {
+  const byParent = {}
+  docs.forEach(d => { if (d.parent_id) (byParent[d.parent_id] = byParent[d.parent_id] || []).push(d) })
+  const sort = (a, b) => (a.orden - b.orden) || String(a.codigo || '').localeCompare(String(b.codigo || ''), 'es', { numeric: true })
+  const groups = []
+  docs.filter(d => !d.parent_id).sort(sort).forEach(d => {
+    const key = d.grupo || '·'
+    let g = groups.find(x => x.key === key)
+    if (!g) { g = { key, name: d.grupo_nombre || 'Documentos', docs: [] }; groups.push(g) }
+    g.docs.push({ ...d, children: (byParent[d.id] || []).sort(sort) })
+  })
+  return groups
 }
 
-function StateLabel({ state }) {
-  const cls = state === 'listo' ? 's ok' : state === 'pendiente' ? 's' : state === 'no_aplica' ? 's na' : 's b'
-  return <span className={cls}>{DOC_STATES[state] || state}</span>
+/* Campo de texto que guarda al salir, solo si cambió */
+function Field({ label, value, onSave, type = 'text', placeholder, validate, area = false }) {
+  const [v, setV] = useState(value || '')
+  const [err, setErr] = useState('')
+  useEffect(() => { setV(value || '') }, [value])
+  function commit() {
+    const next = v.trim()
+    if (next === (value || '')) return
+    if (next && validate && !validate(next)) { setErr('Debe ser una liga que empiece con https://'); return }
+    setErr('')
+    onSave(next || null)
+  }
+  const props = {
+    value: v, placeholder,
+    onChange: e => { setV(e.target.value); if (err) setErr('') },
+    onBlur: commit,
+  }
+  return (
+    <label className="cr-ed">
+      <b>{label}</b>
+      {area ? <textarea rows={2} {...props} /> : <input type={type} {...props} />}
+      {err && <small role="alert">{err}</small>}
+    </label>
+  )
 }
 
-/* Un renglón: lo esencial a la vista; lo demás se abre con un clic. */
-function DocRow({ doc, canEdit, onLink }) {
+function Pick({ label, value, options, onChange, empty }) {
+  return (
+    <label className="cr-ed short">
+      <b>{label}</b>
+      <select value={value || ''} onChange={e => onChange(e.target.value || null)}>
+        {empty !== undefined && <option value="">{empty}</option>}
+        {Object.entries(options).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </select>
+    </label>
+  )
+}
+
+function StateLabel({ estado }) {
+  const cls = estado === 'listo' ? 's ok' : estado === 'pendiente' ? 's' : estado === 'no_aplica' ? 's na' : 's b'
+  return <span className={cls}>{DOC_STATES[estado] || estado}</span>
+}
+
+function AddLine({ label, placeholder, onAdd }) {
+  const [v, setV] = useState('')
+  function add() { const n = v.trim(); if (!n) return; onAdd(n); setV('') }
+  return (
+    <div className="cr-add">
+      <input
+        type="text" value={v} placeholder={placeholder} aria-label={label}
+        onChange={e => setV(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
+      />
+      <button type="button" onClick={add}>{label}</button>
+    </div>
+  )
+}
+
+/* Un renglón: lo esencial a la vista; lo demás (y la edición) se abre con un clic. */
+function DocRow({ doc, perms, actions, isChild = false }) {
+  const [confirm, setConfirm] = useState(false)
   const kids = doc.children || []
-  const k = counts(kids)
-  const hasMore = doc.spec || doc.notes || kids.length > 0 || doc.editable_url || doc.final_url
+  const k = carpetaCounts(kids)
+  const url = safeUrl(doc.liga_final) || safeUrl(doc.liga_editable)
+  const na = doc.estado === 'no_aplica'
+  const late = doc.fecha_limite && doc.fecha_limite < todayIso() && doc.estado !== 'listo' && !na
+  const hasMore = perms.deliver || doc.especificacion || doc.notas || kids.length > 0 || url
+  const isUrl = u => !!safeUrl(u)
+
   const head = (
     <>
-      <span className="c">{doc.code}</span>
+      <span className="c">{doc.codigo}</span>
       <span className="n">
-        {PRIORITY[doc.priority] && <i className={`pri ${doc.priority}`} title={`Prioridad ${PRIORITY[doc.priority]}`} aria-label={`Prioridad ${PRIORITY[doc.priority]}`} />}
-        {doc.name}
+        {PRIORITY[doc.prioridad] && !na && (
+          <i className={`pri ${doc.prioridad}`} title={`Prioridad ${PRIORITY[doc.prioridad].toLowerCase()}`} />
+        )}
+        {doc.nombre}
         {kids.length > 0 && <small> · {k.done}/{k.total}</small>}
       </span>
-      <span className="who">{doc.who || ''}</span>
-      <StateLabel state={doc.state} />
-      <span className="go"><Action doc={doc} canEdit={canEdit} onLink={onLink} /></span>
+      {!isChild && <span className="who">{doc.responsables || ''}</span>}
+      <StateLabel estado={doc.estado} />
+      <span className={late ? 'f late' : 'f'}>{doc.fecha_limite && !na ? dayMonth(doc.fecha_limite) : ''}</span>
+      <span className="go">
+        {url
+          ? <a href={url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Abrir ↗</a>
+          : (perms.deliver && !na ? <span className="hint">Ligar</span> : null)}
+      </span>
     </>
   )
-  if (!hasMore) return <div className={doc.state === 'no_aplica' ? 'cr-fx na' : 'cr-fx'}>{head}</div>
+  const rowCls = `cr-fx${isChild ? ' kid' : ''}${na ? ' na' : ''}`
+  if (!hasMore) return <div className={rowCls}>{head}</div>
+
   return (
     <details className="cr-fxd">
-      <summary className={doc.state === 'no_aplica' ? 'cr-fx na' : 'cr-fx'}>{head}</summary>
+      <summary className={rowCls}>{head}</summary>
       <div className="cr-fxin">
-        {doc.spec && <p><b>Lo que pide</b>{doc.spec}</p>}
-        {doc.notes && <p><b>Notas</b><span className="hand">{doc.notes}</span></p>}
-        {(doc.editable_url || doc.final_url) && (
-          <p>
-            <b>Archivos</b>
-            {safeUrl(doc.editable_url) && <a href={safeUrl(doc.editable_url)} target="_blank" rel="noopener noreferrer">Editable ↗</a>}
-            {safeUrl(doc.final_url) && <a href={safeUrl(doc.final_url)} target="_blank" rel="noopener noreferrer">Final ↗</a>}
+        {doc.especificacion && <p><b>Lo que pide</b><span>{doc.especificacion}</span></p>}
+
+        {perms.deliver ? (
+          <>
+            <div className="cr-edrow">
+              <Pick label="Estado" value={doc.estado} options={DOC_STATES} onChange={v => actions.update(doc, { estado: v })} />
+              {perms.manage && (
+                <>
+                  <Pick label="Prioridad" value={doc.prioridad} options={PRIORITY} empty="Sin prioridad"
+                        onChange={v => actions.update(doc, { prioridad: v })} />
+                  <Field label="Fecha límite" type="date" value={doc.fecha_limite} onSave={v => actions.update(doc, { fecha_limite: v })} />
+                </>
+              )}
+            </div>
+            {perms.manage && !isChild && (
+              <Field label="Responsables" value={doc.responsables} placeholder="Quién lo hace"
+                     onSave={v => actions.update(doc, { responsables: v })} />
+            )}
+            <Field label="Liga al editable" value={doc.liga_editable} placeholder="Pega aquí la liga de Drive"
+                   validate={isUrl} onSave={v => actions.update(doc, { liga_editable: v })} />
+            <Field label="Liga al final" value={doc.liga_final} placeholder="PDF o versión que se entrega"
+                   validate={isUrl} onSave={v => actions.update(doc, { liga_final: v })} />
+            <Field label="Notas" area value={doc.notas} placeholder="Qué falta, quién lo trae"
+                   onSave={v => actions.update(doc, { notas: v })} />
+          </>
+        ) : (
+          <>
+            {doc.notas && <p><b>Notas</b><span className="hand">{doc.notas}</span></p>}
+            {(safeUrl(doc.liga_editable) || safeUrl(doc.liga_final)) && (
+              <p>
+                <b>Archivos</b>
+                {safeUrl(doc.liga_editable) && <a href={safeUrl(doc.liga_editable)} target="_blank" rel="noopener noreferrer">Editable ↗</a>}
+                {safeUrl(doc.liga_final) && <a href={safeUrl(doc.liga_final)} target="_blank" rel="noopener noreferrer">Final ↗</a>}
+              </p>
+            )}
+          </>
+        )}
+
+        {kids.map(ch => <DocRow key={ch.id} doc={ch} perms={perms} actions={actions} isChild />)}
+
+        {perms.manage && !isChild && (
+          <AddLine label="+ Agregar dentro" placeholder={`Sub-documento de ${doc.codigo || doc.nombre}`}
+                   onAdd={nombre => actions.add({ parent: doc, nombre })} />
+        )}
+
+        {perms.manage && (!doc.de_plantilla || isChild) && (
+          <p className="cr-rm">
+            {confirm
+              ? <><button type="button" onClick={() => actions.remove(doc)}>Sí, quitar</button>
+                  <button type="button" onClick={() => setConfirm(false)}>Cancelar</button></>
+              : <button type="button" onClick={() => setConfirm(true)}>Quitar este renglón</button>}
           </p>
         )}
-        {kids.map(ch => <DocRow key={ch.code} doc={ch} canEdit={canEdit} onLink={onLink} />)}
       </div>
     </details>
   )
 }
 
 /**
- * Carpeta de una convocatoria: grupos (A, B…) con sus documentos.
- * groups: [{ key, name, docs: [{ code, name, who, state, priority, spec, notes,
- *            editable_url, final_url, children: [...] }] }]
+ * Carpeta de una convocatoria.
+ * docs:    filas de proyecto_documentos de esa convocatoria
+ * perms:   { manage, deliver }  (producción / equipo creativo)
+ * actions: { update(doc, cambios), add({ parent | grupo, grupoNombre, nombre }), remove(doc) }
  */
-export default function Carpeta({ groups, canEdit = false, onLink }) {
+export default function Carpeta({ docs, perms = { manage: false, deliver: false }, actions = {} }) {
+  const groups = buildGroups(docs)
+  if (groups.length === 0 && !perms.manage) {
+    return <p className="cr-note" style={{ margin: 0 }}>Esta carpeta todavía no tiene documentos.</p>
+  }
   return (
     <div>
       {groups.map(g => {
-        const k = counts(g.docs)
+        const k = carpetaCounts(g.docs)
         return (
           <details key={g.key}>
             <summary>
@@ -84,11 +209,19 @@ export default function Carpeta({ groups, canEdit = false, onLink }) {
               <span className="ct">{k.done} de {k.total} listos</span>
             </summary>
             <div className="cr-in">
-              {g.docs.map(d => <DocRow key={d.code} doc={d} canEdit={canEdit} onLink={onLink} />)}
+              {g.docs.map(d => <DocRow key={d.id} doc={d} perms={perms} actions={actions} />)}
+              {perms.manage && (
+                <AddLine label="+ Agregar documento" placeholder={`Nuevo documento en ${g.key}`}
+                         onAdd={nombre => actions.add({ grupo: g.key, grupoNombre: g.name, nombre })} />
+              )}
             </div>
           </details>
         )
       })}
+      {groups.length === 0 && perms.manage && (
+        <AddLine label="+ Agregar documento" placeholder="Primer documento de la carpeta"
+                 onAdd={nombre => actions.add({ grupo: 'A', grupoNombre: 'Documentos', nombre })} />
+      )}
     </div>
   )
 }

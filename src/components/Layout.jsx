@@ -83,7 +83,7 @@ export default function Layout({ children }) {
         )}
 
         {/* Administración: las pantallas de gestión de siempre */}
-        <details className="grp" open={adminItems.some(i => location.pathname.startsWith(i.to)) || undefined}>
+        <details className="grp" open={adminItems.some(i => i.to === '/programas' ? location.pathname === '/programas' || location.pathname.endsWith('/gestion') : location.pathname.startsWith(i.to)) || undefined}>
           <summary><span className="nm">Administración</span></summary>
           <div style={{ margin: '6px 0 0 14px' }}>
             {orgs.length > 1 && activeOrg && (

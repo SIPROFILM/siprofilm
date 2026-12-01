@@ -23,7 +23,7 @@ export function useProjects() {
     async function load() {
       const { data, error } = await supabase
         .from('programs')
-        .select('id, name, org_id, stage, status, director, target_end_date, created_at')
+        .select('id, name, org_id, stage, status, director, target_end_date, created_at, archivado, formato, genero')
         .order('name', { ascending: true })
       if (!alive) return
       if (error) console.error('Error loading projects:', error)
@@ -44,7 +44,7 @@ export function useProjects() {
   const orphan = visible.filter(p => !p.org_id || !known.has(p.org_id))
   if (orphan.length > 0) {
     groups.push({
-      org: { id: 'none', name: 'Sin empresa' },
+      org: { id: 'none', name: 'Empresa por definir' },
       current: orphan.filter(p => !isArchived(p)),
       archived: orphan.filter(isArchived),
     })

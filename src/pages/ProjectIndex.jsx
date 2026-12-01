@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useProjects } from '../hooks/useProjects'
-import { useStages } from '../hooks/useStages'
 import { shortDate } from '../lib/project'
+
+const FORMATO = { largometraje: 'Largometraje', cortometraje: 'Cortometraje', acervo: 'Acervo', serie: 'Serie' }
 
 /* Entrada de la administradora: todos los proyectos actuales, por empresa */
 export default function ProjectIndex() {
   const { groups, loading } = useProjects()
-  const { stageLabels } = useStages()
 
   const withProjects = groups.filter(g => g.current.length > 0)
   const archived = groups.reduce((n, g) => n + g.archived.length, 0)
@@ -41,7 +41,7 @@ export default function ProjectIndex() {
                 <span className="m">
                   {[
                     p.director,
-                    stageLabels[p.stage],
+                    FORMATO[p.formato],
                     p.target_end_date ? `Cierre ${shortDate(p.target_end_date)}` : null,
                   ].filter(Boolean).join(' · ')}
                 </span>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../context/AuthContext'
 import { useOrg } from '../context/OrgContext'
 import { useProgramAccess } from '../hooks/useProgramAccess'
 import { useStages } from '../hooks/useStages'
@@ -8,16 +9,26 @@ import { useProjectTypes } from '../hooks/useProjectTypes'
 import CropMarks from '../components/ui/CropMarks'
 import Row from '../components/ui/Row'
 import Fold from '../components/ui/Fold'
+import Choice from '../components/ui/Choice'
 import TwoMonthCalendar from '../components/project/TwoMonthCalendar'
+import Carpeta, { carpetaCounts } from '../components/project/Carpeta'
+import Aplicaciones from '../components/project/Aplicaciones'
+import ConvocatoriaFields, { toCarpetaConfig } from '../components/project/ConvocatoriaFields'
+import { crearCarpeta, loadCatalog, nombreConvocatoria } from '../lib/convocatorias'
 import {
   DOC_STATUS, changeActivityStatus, dayMonth, daysUntil, dueDate,
   projectCode, safeUrl, shortDate, todayIso,
 } from '../lib/project'
 
+const FORMATO = { largometraje: 'Largometraje', cortometraje: 'Cortometraje', acervo: 'Acervo', serie: 'Serie' }
+const GENERO  = { ficcion: 'Ficción', documental: 'Documental' }
+const RESULTADO = { preparacion: 'En preparación', registrada: 'Registrada', aprobada: 'Aprobada', no_aprobada: 'No aprobada', cancelada: 'Cancelada' }
+
 /* Página del proyecto: lo que ve todo el equipo.
    La gestión de actividades de siempre vive en /programas/:id/gestion. */
 export default function ProjectPage() {
   const { id } = useParams()
+  const { user } = useAuth()
   const { orgs, activeOrg, switchOrg } = useOrg()
   const { memberPrograms, userRole, isAdmin, loading: accessLoading } = useProgramAccess()
   const { stages, stageLabels } = useStages()
@@ -25,6 +36,8 @@ export default function ProjectPage() {
 
   const [program, setProgram]       = useState(null)
   const [activities, setActivities] = useState([])
+  const [convs, setConvs]           = useState([])
+  const [docs, setDocs]             = useState([])
   const [loading, setLoading]       = useState(true)
   const [saveError, setSaveError]   = useState('')
 
@@ -32,13 +45,17 @@ export default function ProjectPage() {
     let alive = true
     async function load() {
       setLoading(true)
-      const [progRes, actRes] = await Promise.all([
+      const [progRes, actRes, convRes, docRes] = await Promise.all([
         supabase.from('programs').select('*').eq('id', id).maybeSingle(),
         supabase.from('activities').select('*, responsible:participants(id,name)').eq('program_id', id),
+        supabase.from('proyecto_convocatorias').select('*').eq('program_id', id).order('created_at'),
+        supabase.from('proyecto_documentos').select('*').eq('program_id', id),
       ])
       if (!alive) return
       setProgram(progRes.data ?? null)
       setActivities(actRes.data ?? [])
+      setConvs(convRes.data ?? [])
+      setDocs(docRes.data ?? [])
       setLoading(false)
     }
     load()
@@ -51,26 +68,37 @@ export default function ProjectPage() {
   }, [program?.org_id, activeOrg?.id])
 
   const today = todayIso()
+  const principales  = useMemo(() => convs.filter(c => c.nivel === 'principal'), [convs])
+  const aplicaciones = useMemo(() => convs.filter(c => c.nivel === 'aplicacion'), [convs])
 
-  const docs = useMemo(() => {
+  const entregas = useMemo(() => {
     return [...activities].sort((a, b) => {
       const da = dueDate(a) || '9999', db = dueDate(b) || '9999'
       return da === db ? a.name.localeCompare(b.name, 'es') : da.localeCompare(db)
     })
   }, [activities])
 
-  const closing = program?.target_end_date ? program.target_end_date.slice(0, 10) : null
+  // Cierre que manda: el más próximo de las convocatorias principales; si no hay, el del proyecto
+  const closing = useMemo(() => {
+    const fechas = principales.map(c => c.cierre).filter(Boolean).sort()
+    const proxima = fechas.find(f => f >= today) || fechas[fechas.length - 1]
+    return proxima || (program?.target_end_date ? program.target_end_date.slice(0, 10) : null)
+  }, [principales, program?.target_end_date, today])
 
+  // Todo lo que tiene fecha entra al calendario
   const due = useMemo(() => {
     const map = {}
-    docs.forEach(a => {
-      const k = dueDate(a)
-      if (!k) return
-      ;(map[k] = map[k] || []).push({ name: a.name, who: a.responsible?.name || '', done: a.status === 'delivered' })
+    const put = (k, item) => { if (k) (map[k] = map[k] || []).push(item) }
+    docs.forEach(d => {
+      if (d.estado === 'no_aplica') return
+      put(d.fecha_limite, { name: [d.codigo, d.nombre].filter(Boolean).join(' · '), who: d.responsables || '', done: d.estado === 'listo' })
     })
-    if (closing) (map[closing] = map[closing] || []).push({ name: 'Cierre', who: 'Fecha límite', done: false })
+    entregas.forEach(a => put(dueDate(a), { name: a.name, who: a.responsible?.name || '', done: a.status === 'delivered' }))
+    principales.forEach(c => put(c.cierre, { name: `Cierre ${c.nombre}`, who: c.cierre_supuesto ? 'Fecha supuesta' : 'Fecha límite', done: false }))
+    aplicaciones.forEach(c => put(c.cierre, { name: c.nombre, who: 'Aplicación', done: false }))
+    if (principales.length === 0 && closing) put(closing, { name: 'Cierre', who: 'Fecha límite', done: false })
     return map
-  }, [docs, closing])
+  }, [docs, entregas, principales, aplicaciones, closing])
 
   if (loading || accessLoading) {
     return <div className="cr" style={{ minHeight: '100vh' }}><div className="cr-wrap"><p className="cr-note" style={{ paddingTop: 60 }}>Cargando…</p></div></div>
@@ -94,23 +122,26 @@ export default function ProjectPage() {
 
   const canManage = isAdmin || role === 'admin' || role === 'producer'
   const canDeliver = canManage || role === 'collaborator'
+  const perms = { manage: canManage, deliver: canDeliver }
 
   const org = orgs.find(o => o.id === program.org_id)
   const tipo = [...new Set([
-    program.content_type,
-    typeLabels[program.project_type] || program.project_type,
+    GENERO[program.genero] || program.content_type,
+    FORMATO[program.formato] || typeLabels[program.project_type] || program.project_type,
   ].filter(Boolean))].join(' · ')
 
-  // Etapa: posición del proyecto dentro de las etapas de su empresa
   const stageIndex = stages.findIndex(s => s.key === program.stage)
   const stageName = stageLabels[program.stage] || program.stage || ''
 
+  const docsReales = docs.filter(d => !d.parent_id)
+  const kDocs = carpetaCounts(docsReales)
   const delivered = activities.filter(a => a.status === 'delivered').length
   const left = daysUntil(closing)
 
   const driveUrl = safeUrl(program.google_drive_link)
   const materialCount = (driveUrl ? 1 : 0) + (program.existing_materials ? 1 : 0)
 
+  /* ---- Entregas (actividades de la gestión anterior) ---- */
   async function setStatus(activity, newStatus) {
     setSaveError('')
     const before = activity.status
@@ -122,15 +153,104 @@ export default function ProjectPage() {
     }
   }
 
+  /* ---- Documentos de carpeta ---- */
+  const docActions = {
+    async update(doc, patch) {
+      setSaveError('')
+      setDocs(list => list.map(d => d.id === doc.id ? { ...d, ...patch } : d))
+      const { error } = await supabase.from('proyecto_documentos')
+        .update({ ...patch, updated_at: new Date().toISOString(), updated_by: user?.id || null })
+        .eq('id', doc.id)
+      if (error) {
+        setDocs(list => list.map(d => d.id === doc.id ? doc : d))
+        setSaveError('No se pudo guardar el cambio. Intenta de nuevo.')
+      }
+    },
+    async add({ convocatoriaId, parent, grupo, grupoNombre, nombre }) {
+      setSaveError('')
+      const convId = parent ? parent.convocatoria_id : convocatoriaId
+      const hermanos = docs.filter(d => d.convocatoria_id === convId &&
+        (parent ? d.parent_id === parent.id : !d.parent_id && (d.grupo || '') === (grupo || '')))
+      let codigo
+      if (parent) {
+        codigo = `${parent.codigo || ''}.${hermanos.length + 1}`.replace(/^\./, '')
+      } else {
+        const nums = hermanos.map(d => parseInt(String(d.codigo || '').replace(/^\D+/, ''), 10)).filter(n => !isNaN(n))
+        codigo = `${grupo}${(nums.length ? Math.max(...nums) : 0) + 1}`
+      }
+      const orden = (hermanos.length ? Math.max(...hermanos.map(d => d.orden || 0)) : (parent?.orden || 0)) + 1
+      const { data, error } = await supabase.from('proyecto_documentos').insert({
+        program_id: id, convocatoria_id: convId, parent_id: parent?.id || null,
+        grupo: parent ? parent.grupo : grupo, grupo_nombre: parent ? parent.grupo_nombre : grupoNombre,
+        codigo, nombre, orden, de_plantilla: false, updated_by: user?.id || null,
+      }).select().single()
+      if (error) return setSaveError('No se pudo agregar. Intenta de nuevo.')
+      setDocs(list => [...list, data])
+    },
+    async remove(doc) {
+      setSaveError('')
+      const { error } = await supabase.from('proyecto_documentos').delete().eq('id', doc.id)
+      if (error) return setSaveError('No se pudo quitar. Intenta de nuevo.')
+      setDocs(list => list.filter(d => d.id !== doc.id && d.parent_id !== doc.id))
+    },
+  }
+
+  /* ---- Aplicaciones ---- */
+  async function addAplicacion({ nombre, liga, cierre }) {
+    setSaveError('')
+    const { data, error } = await supabase.from('proyecto_convocatorias')
+      .insert({ program_id: id, nivel: 'aplicacion', nombre, liga, cierre, created_by: user?.id || null })
+      .select().single()
+    if (error) { setSaveError('No se pudo agregar la aplicación.'); return false }
+    setConvs(list => [...list, data])
+    return true
+  }
+  async function removeConv(conv) {
+    setSaveError('')
+    const { error } = await supabase.from('proyecto_convocatorias').delete().eq('id', conv.id)
+    if (error) return setSaveError('No se pudo quitar. Intenta de nuevo.')
+    setConvs(list => list.filter(c => c.id !== conv.id))
+    setDocs(list => list.filter(d => d.convocatoria_id !== conv.id))
+  }
+  async function updateConv(conv, patch) {
+    setSaveError('')
+    setConvs(list => list.map(c => c.id === conv.id ? { ...c, ...patch } : c))
+    const { error } = await supabase.from('proyecto_convocatorias').update(patch).eq('id', conv.id)
+    if (error) {
+      setConvs(list => list.map(c => c.id === conv.id ? conv : c))
+      setSaveError('No se pudo guardar el cambio. Intenta de nuevo.')
+    }
+  }
+
+  async function setArchivado(valor) {
+    setSaveError('')
+    const { error } = await supabase.from('programs').update({ archivado: valor }).eq('id', id)
+    if (error) return setSaveError('No se pudo guardar el cambio. Intenta de nuevo.')
+    setProgram(p => ({ ...p, archivado: valor }))
+  }
+
+  function onCarpetaCreada({ convocatoria, documentos }) {
+    setConvs(list => [...list, convocatoria])
+    setDocs(list => [...list, ...(documentos || [])])
+  }
+
   return (
     <div className="cr" style={{ minHeight: '100vh' }}>
       <CropMarks />
       <main className="cr-wrap">
         <div className="cr-top">
           <span>
-            <Link to="/">SIPROFILM</Link>{org ? ` / ${org.name}` : ''}
+            <Link to="/">SIPROFILM</Link> / {org ? org.name : 'Empresa por definir'}
+            {program.archivado ? ' / Archivo' : ''}
           </span>
-          {canManage && <Link to={`/programas/${id}/gestion`} className="cr-soft">Gestión</Link>}
+          {canManage && (
+            <span style={{ display: 'flex', gap: 22 }}>
+              <button type="button" className="cr-linkbtn" onClick={() => setArchivado(!program.archivado)}>
+                {program.archivado ? 'Reactivar' : 'Archivar'}
+              </button>
+              <Link to={`/programas/${id}/gestion`} className="cr-soft">Gestión</Link>
+            </span>
+          )}
         </div>
 
         {/* Encabezado */}
@@ -150,7 +270,9 @@ export default function ProjectPage() {
         <div>
           <div className="cr-s1">
             <span className="code">{projectCode(program.name)}</span>
-            {tipo && <span>{tipo}</span>}
+            {principales.length > 0
+              ? principales.map(c => <span key={c.id}>{c.nombre.split(' · ')[0]}{c.anio ? ` ${c.anio}` : ''}</span>)
+              : (tipo && <span>{tipo}</span>)}
             {stages.length > 0 && stageIndex >= 0 && (
               <span className="cr-dots" role="img" aria-label={`Etapa ${stageIndex + 1} de ${stages.length}: ${stageName}`}>
                 {stages.map((s, j) => {
@@ -166,43 +288,80 @@ export default function ProjectPage() {
             {left !== null && (left >= 0
               ? <span>Faltan : <b>{left}</b> {left === 1 ? 'día' : 'días'}</span>
               : <span>Venció hace : <b className="dl">{-left}</b> {left === -1 ? 'día' : 'días'}</span>)}
-            <span>Entregas : <b>{delivered}/{activities.length}</b></span>
+            {docsReales.length > 0
+              ? <span>Carpeta : <b>{kDocs.done}/{kDocs.total}</b></span>
+              : activities.length > 0 && <span>Entregas : <b>{delivered}/{activities.length}</b></span>}
           </div>
         </div>
 
         {/* Calendario de dos meses */}
         <TwoMonthCalendar due={due} closing={closing} />
 
+        {saveError && <p className="cr-err" role="alert" style={{ marginTop: 30 }}>{saveError}</p>}
+
         {/* Secciones plegadas */}
         <div className="cr-folds">
-          <Fold name="Entregas" count={`${activities.length} ${activities.length === 1 ? 'entrega' : 'entregas'} · ${delivered} ${delivered === 1 ? 'entregada' : 'entregadas'}`}>
-            {docs.length === 0 && <p className="cr-note" style={{ margin: 0 }}>Todavía no hay entregas registradas.</p>}
-            {docs.map(a => {
-              const k = dueDate(a)
-              const late = k && k < today && a.status !== 'delivered'
-              const sCls = a.status === 'blocked' ? 's x' : a.status === 'pending' ? 's' : 's b'
-              return (
-                <div className="cr-doc" key={a.id}>
-                  <span className="n">{a.name}</span>
-                  <span className="who">{a.responsible?.name || 'Sin responsable'}</span>
-                  <span className={sCls}>
-                    {canDeliver ? (
-                      <select
-                        value={a.status}
-                        aria-label={`Estado de ${a.name}`}
-                        onChange={e => setStatus(a, e.target.value)}
-                      >
-                        {Object.entries(DOC_STATUS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          {principales.map(c => {
+            const propios = docs.filter(d => d.convocatoria_id === c.id)
+            const k = carpetaCounts(propios.filter(d => !d.parent_id))
+            return (
+              <Fold key={c.id} name={`Carpeta ${c.nombre.split(' · ')[0]}`}
+                    count={`${k.done} de ${k.total} listos${c.cierre ? ` · cierre ${shortDate(c.cierre)}` : ''}`}>
+                <div className="cr-block" style={{ marginBottom: 14 }}>
+                  <Row label="Convocatoria">{c.nombre}{c.anio ? ` · ${c.anio}` : ''}</Row>
+                  <Row label="Cierre">
+                    {c.cierre ? `${shortDate(c.cierre)}${c.cierre_supuesto ? ' · fecha supuesta' : ''}` : 'Sin fecha publicada'}
+                  </Row>
+                  <Row label="Estado">
+                    {canManage ? (
+                      <select className="cr-inlsel" value={c.estado} aria-label="Estado de la convocatoria"
+                              onChange={e => updateConv(c, { estado: e.target.value })}>
+                        {Object.entries(RESULTADO).map(([k2, l]) => <option key={k2} value={k2}>{l}</option>)}
                       </select>
-                    ) : (DOC_STATUS[a.status] || a.status)}
-                  </span>
-                  <span className={late ? 'f late' : 'f'}>{k ? dayMonth(k) : '—'}</span>
+                    ) : RESULTADO[c.estado]}
+                  </Row>
                 </div>
-              )
-            })}
-            {saveError && <p className="cr-note" role="alert" style={{ color: 'var(--stop)' }}>{saveError}</p>}
-            <p className="cr-note">La fecha es la fecha límite de cada entrega; en rojo si ya pasó y no se ha entregado.</p>
+                <Carpeta docs={propios} perms={perms}
+                         actions={{ ...docActions, add: args => docActions.add({ ...args, convocatoriaId: c.id }) }} />
+                {canManage && <QuitarCarpeta onConfirm={() => removeConv(c)} />}
+              </Fold>
+            )
+          })}
+
+          {canManage && program.formato !== 'serie' && (
+            <Fold name="Agregar convocatoria" count="FOCINE o EFICINE">
+              <AgregarConvocatoria program={program} userId={user?.id} existentes={principales} onCreated={onCarpetaCreada} />
+            </Fold>
+          )}
+
+          <Fold name="Aplicaciones" count={aplicaciones.length === 0 ? 'Festivales, labs y fondos' : `${aplicaciones.length}`}>
+            <Aplicaciones items={aplicaciones} canManage={canManage} onAdd={addAplicacion} onRemove={removeConv} />
           </Fold>
+
+          {entregas.length > 0 && (
+            <Fold name="Entregas" count={`${activities.length} ${activities.length === 1 ? 'entrega' : 'entregas'} · ${delivered} ${delivered === 1 ? 'entregada' : 'entregadas'}`}>
+              {entregas.map(a => {
+                const k = dueDate(a)
+                const late = k && k < today && a.status !== 'delivered'
+                const sCls = a.status === 'blocked' ? 's x' : a.status === 'pending' ? 's' : 's b'
+                return (
+                  <div className="cr-doc" key={a.id}>
+                    <span className="n">{a.name}</span>
+                    <span className="who">{a.responsible?.name || 'Sin responsable'}</span>
+                    <span className={sCls}>
+                      {canDeliver ? (
+                        <select value={a.status} aria-label={`Estado de ${a.name}`} onChange={e => setStatus(a, e.target.value)}>
+                          {Object.entries(DOC_STATUS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                        </select>
+                      ) : (DOC_STATUS[a.status] || a.status)}
+                    </span>
+                    <span className={late ? 'f late' : 'f'}>{k ? dayMonth(k) : '—'}</span>
+                  </div>
+                )
+              })}
+              <p className="cr-note">Actividades de la gestión anterior. En rojo, las que ya pasaron y no se han entregado.</p>
+            </Fold>
+          )}
 
           <Fold name="Ficha completa" count="Créditos y logline">
             <div className="cr-block">
@@ -235,8 +394,71 @@ export default function ProjectPage() {
           </Fold>
         </div>
 
-        <div className="cr-sig">SIPROFILM · {org?.name || 'Proyecto'}</div>
+        <div className="cr-sig">SIPROFILM · {org?.name || 'Empresa por definir'}</div>
       </main>
+    </div>
+  )
+}
+
+/* Quitar una carpeta completa pide confirmar: borra también sus documentos. */
+function QuitarCarpeta({ onConfirm }) {
+  const [ask, setAsk] = useState(false)
+  return (
+    <p className="cr-rm" style={{ display: 'flex', gap: 18, marginTop: 22 }}>
+      {ask
+        ? <><span className="cr-stop">Se borran la carpeta y sus documentos (no los archivos de Drive).</span>
+            <button type="button" onClick={onConfirm}>Sí, quitar</button>
+            <button type="button" onClick={() => setAsk(false)}>Cancelar</button></>
+        : <button type="button" onClick={() => setAsk(true)}>Quitar esta carpeta</button>}
+    </p>
+  )
+}
+
+/* Agregar FOCINE o EFICINE a un proyecto que ya existe */
+function AgregarConvocatoria({ program, userId, existentes, onCreated }) {
+  const [catalog, setCatalog] = useState(null)
+  const [programa, setPrograma] = useState('')
+  const [value, setValue] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => { loadCatalog().then(setCatalog) }, [])
+  useEffect(() => { setValue({}) }, [programa])
+
+  const opciones = [
+    { value: 'FOCINE', label: 'FOCINE' },
+    ...(program.formato === 'largometraje' || !program.formato ? [{ value: 'EFICINE', label: 'EFICINE' }] : []),
+  ]
+
+  async function crear() {
+    setError('')
+    const cfg = toCarpetaConfig(catalog, programa, program.formato, program.genero, value)
+    if (!cfg) return setError('Elige la modalidad.')
+    const nombre = nombreConvocatoria(cfg.modalidad, cfg.periodo)
+    if (existentes.some(c => c.nombre === nombre && (c.anio || null) === (cfg.anio || null)))
+      return setError('Este proyecto ya tiene esa convocatoria.')
+    setSaving(true)
+    const r = await crearCarpeta({ programId: program.id, userId, cfg })
+    setSaving(false)
+    if (r.error) return setError('No se pudo crear la carpeta. Intenta de nuevo.')
+    onCreated(r)
+    setPrograma('')
+  }
+
+  if (!catalog) return <p className="cr-note" style={{ margin: 0 }}>Cargando catálogo…</p>
+  return (
+    <div className="cr-block" style={{ gap: 16, maxWidth: 620 }}>
+      <Choice name="agregar-programa" options={opciones} value={programa} onChange={setPrograma} />
+      {programa && (
+        <>
+          <ConvocatoriaFields programa={programa} formato={program.formato} genero={program.genero}
+                              catalog={catalog} value={value} onChange={setValue} />
+          {error && <p className="cr-err" role="alert">{error}</p>}
+          <div><button type="button" className="cr-btn" disabled={saving} onClick={crear}>
+            {saving ? 'Creando…' : 'Crear carpeta'}
+          </button></div>
+        </>
+      )}
     </div>
   )
 }

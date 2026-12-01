@@ -5,6 +5,8 @@ import { supabase } from './supabase'
 export const ARCHIVE_BEFORE = '2026-11-01'
 
 export function isArchived(program) {
+  // Desde el archivo 012 cada proyecto trae su marca; la fecha queda como respaldo.
+  if (typeof program.archivado === 'boolean') return program.archivado
   return !!program.created_at && program.created_at.slice(0, 10) < ARCHIVE_BEFORE
 }
 

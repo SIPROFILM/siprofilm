@@ -13,6 +13,7 @@ import StatusReport from './pages/StatusReport'
 import Programs from './pages/Programs'
 import ProjectPage from './pages/ProjectPage'
 import ProjectIndex from './pages/ProjectIndex'
+import NuevoProyecto from './pages/NuevoProyecto'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -34,7 +35,7 @@ function AppRoutes() {
 
       {/* Alta de proyecto: va antes que /programas/:id para que "nuevo" no se lea como un id */}
       <Route path="/programas/nuevo" element={
-        <ProtectedRoute><Layout>{old(<NewProgram />)}</Layout></ProtectedRoute>
+        <ProtectedRoute><Layout><NuevoProyecto /></Layout></ProtectedRoute>
       } />
 
       {/* Página de proyecto: pantalla completa, sin menú lateral */}
@@ -49,6 +50,7 @@ function AppRoutes() {
               <Route index element={<ProjectIndex />} />
               <Route path="dashboard" element={old(<Dashboard />)} />
               <Route path="programas" element={old(<Programs />)} />
+              <Route path="alta-anterior" element={old(<NewProgram />)} />
               <Route path="programas/:id/gestion" element={old(<ProgramDetail />)} />
               <Route path="presupuesto" element={old(<BudgetPlaceholder />)} />
               <Route path="participantes" element={old(<Participants />)} />
