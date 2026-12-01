@@ -111,6 +111,9 @@ create table if not exists public.proyecto_convocatorias (
 );
 create index if not exists idx_proyecto_convocatorias_program on public.proyecto_convocatorias(program_id);
 
+-- Las aplicaciones (festivales, labs, fondos) son solo: título, liga a Drive y fecha límite.
+alter table public.proyecto_convocatorias add column if not exists liga text;
+
 -- ------------------------------------------------------------
 -- 5. Documentos de un proyecto
 -- ------------------------------------------------------------
