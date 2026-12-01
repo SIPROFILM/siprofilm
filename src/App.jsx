@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { OrgProvider } from './context/OrgContext'
-import Layout from './components/Layout'
+import Layout, { Legacy } from './components/Layout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import NewProgram from './pages/NewProgram'
@@ -11,35 +11,50 @@ import Settings from './pages/Settings'
 import Timeline from './pages/Timeline'
 import StatusReport from './pages/StatusReport'
 import Programs from './pages/Programs'
+import ProjectPage from './pages/ProjectPage'
+import ProjectIndex from './pages/ProjectIndex'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return (
-    <div className="min-h-screen bg-[#f5f4f0] flex items-center justify-center">
-      <div className="w-6 h-6 border-2 border-gray-300 border-t-[#1a1a1a] rounded-full animate-spin" />
+    <div className="cr" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span className="cr-note" style={{ margin: 0 }}>Cargando…</span>
     </div>
   )
   return user ? children : <Navigate to="/login" replace />
 }
+
+// Las pantallas de gestión conservan su diseño anterior (Legacy) hasta que se migren.
+const old = (el) => <Legacy>{el}</Legacy>
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
 
+      {/* Alta de proyecto: va antes que /programas/:id para que "nuevo" no se lea como un id */}
+      <Route path="/programas/nuevo" element={
+        <ProtectedRoute><Layout>{old(<NewProgram />)}</Layout></ProtectedRoute>
+      } />
+
+      {/* Página de proyecto: pantalla completa, sin menú lateral */}
+      <Route path="/programas/:id" element={
+        <ProtectedRoute><ProjectPage /></ProtectedRoute>
+      } />
+
       <Route path="/*" element={
         <ProtectedRoute>
           <Layout>
             <Routes>
-              <Route index element={<Dashboard />} />
-              <Route path="programas" element={<Programs />} />
-              <Route path="programas/nuevo" element={<NewProgram />} />
-              <Route path="programas/:id" element={<ProgramDetail />} />
-              <Route path="presupuesto" element={<BudgetPlaceholder />} />
-              <Route path="participantes" element={<Participants />} />
-              <Route path="configuracion" element={<Settings />} />
-              <Route path="timeline" element={<Timeline />} />
-              <Route path="reporte" element={<StatusReport />} />
+              <Route index element={<ProjectIndex />} />
+              <Route path="dashboard" element={old(<Dashboard />)} />
+              <Route path="programas" element={old(<Programs />)} />
+              <Route path="programas/:id/gestion" element={old(<ProgramDetail />)} />
+              <Route path="presupuesto" element={old(<BudgetPlaceholder />)} />
+              <Route path="participantes" element={old(<Participants />)} />
+              <Route path="configuracion" element={old(<Settings />)} />
+              <Route path="timeline" element={old(<Timeline />)} />
+              <Route path="reporte" element={old(<StatusReport />)} />
             </Routes>
           </Layout>
         </ProtectedRoute>

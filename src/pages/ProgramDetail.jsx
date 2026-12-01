@@ -153,6 +153,9 @@ export default function ProgramDetail() {
   return (
     <div className="p-4 md:p-8">
       <Breadcrumb items={['Programas', program.name]} />
+      <Link to={`/programas/${id}`} className="inline-block text-xs font-mono text-sf-muted hover:text-sf-cream underline mb-4">
+        ← Ver página del proyecto
+      </Link>
 
       <PageHeader
         title={program.name}

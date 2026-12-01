@@ -13,61 +13,18 @@
   }
 
   body {
-    @apply font-sans;
-    background: #141213;
-    color: #F0E7E4;
+    background: #efeee8;
+    color: #1b2bd0;
+    font-family: "DM Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+    margin: 0;
   }
 
-  /* Background glow effect */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 80% 50% at 10% 0%, rgba(75,82,235,0.06) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(249,45,151,0.04) 0%, transparent 60%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  #root {
-    position: relative;
-    z-index: 1;
-  }
-
-  input[type="date"]::-webkit-calendar-picker-indicator {
-    opacity: 0.5;
-    cursor: pointer;
-    filter: invert(1);
-  }
-
-  /* Dark scrollbars */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: #1c1a1b; }
-  ::-webkit-scrollbar-thumb { background: rgba(199,191,239,0.15); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(199,191,239,0.25); }
-
-  /* Pulse animation for brand dot */
+  /* Pulse animation (pantallas anteriores) */
   @keyframes pulse-glow {
     0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(249,45,151,0.5); }
     50% { opacity: 0.6; box-shadow: 0 0 4px rgba(249,45,151,0.3); }
   }
   .dot-pulse { animation: pulse-glow 2s ease-in-out infinite; }
-
-  /* Dark form inputs */
-  input, select, textarea {
-    background: #1c1a1b;
-    border-color: rgba(199,191,239,0.1);
-    color: #F0E7E4;
-  }
-  input:focus, select:focus, textarea:focus {
-    border-color: rgba(199,191,239,0.3);
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(75,82,235,0.15);
-  }
-  input::placeholder, textarea::placeholder {
-    color: rgba(240,231,228,0.25);
-  }
 }
 
 /* ========== PRINT ========== */

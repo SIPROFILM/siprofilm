@@ -12,6 +12,9 @@ export default {
         mono:    ['DM Mono', 'monospace'],
       },
       colors: {
+        paper: '#efeee8',
+        ink:   '#1b2bd0',
+        stop:  '#d02a1b',
         sf: {
           bg:       '#141213',
           surface:  '#1c1a1b',
