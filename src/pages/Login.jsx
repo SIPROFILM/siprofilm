@@ -25,7 +25,7 @@ export default function Login() {
   }
 
   return (
-    <div className="cr">
+    <div className="cr cr-cover">
       <CropMarks />
       <main className="cr-wrap cr-login">
         <div className="cr-top" style={{ padding: 0, marginBottom: '5vh' }}>
