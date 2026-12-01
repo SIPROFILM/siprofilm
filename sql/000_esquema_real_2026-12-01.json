@@ -1,0 +1,1339 @@
+{
+	"columnas": [
+		{
+			"table_name": "activities",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "program_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "name",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "predecessor_id",
+			"data_type": "uuid",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "responsible_id",
+			"data_type": "uuid",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "duration_days",
+			"data_type": "integer",
+			"is_nullable": "NO",
+			"column_default": "1"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "daily_cost",
+			"data_type": "numeric",
+			"is_nullable": "YES",
+			"column_default": "0"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "status",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": "'pending'::text"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "start_date",
+			"data_type": "date",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "end_date",
+			"data_type": "date",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "order_index",
+			"data_type": "integer",
+			"is_nullable": "YES",
+			"column_default": "0"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "notes",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "updated_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "cost_type",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": "'time'::text"
+		},
+		{
+			"table_name": "activities",
+			"column_name": "forced_start_date",
+			"data_type": "date",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "deadline",
+			"data_type": "date",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activities",
+			"column_name": "sort_order",
+			"data_type": "integer",
+			"is_nullable": "YES",
+			"column_default": "0"
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "name",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "default_duration",
+			"data_type": "integer",
+			"is_nullable": "YES",
+			"column_default": "1"
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "default_daily_cost",
+			"data_type": "numeric",
+			"is_nullable": "YES",
+			"column_default": "0"
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "notes",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "cost_type",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": "'time'::text"
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "stage",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_catalog",
+			"column_name": "org_id",
+			"data_type": "uuid",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "activity_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "changed_by",
+			"data_type": "uuid",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "field_changed",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "old_value",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "new_value",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "comment",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "activity_log",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "cost_categories",
+			"column_name": "id",
+			"data_type": "integer",
+			"is_nullable": "NO",
+			"column_default": "nextval('cost_categories_id_seq'::regclass)"
+		},
+		{
+			"table_name": "cost_categories",
+			"column_name": "format",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "cost_categories",
+			"column_name": "genre",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "cost_categories",
+			"column_name": "category_name",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "cost_categories",
+			"column_name": "estimated_cost",
+			"data_type": "bigint",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "cost_categories",
+			"column_name": "sort_order",
+			"data_type": "integer",
+			"is_nullable": "YES",
+			"column_default": "0"
+		},
+		{
+			"table_name": "org_project_types",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "org_project_types",
+			"column_name": "org_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "org_project_types",
+			"column_name": "key",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "org_project_types",
+			"column_name": "label",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "org_project_types",
+			"column_name": "sort_order",
+			"data_type": "integer",
+			"is_nullable": "NO",
+			"column_default": "0"
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "org_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "key",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "label",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "icon",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": "'Film'::text"
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "color",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": "'#1a1a1a'::text"
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "color_light",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": "'#f5f5f5'::text"
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "sort_order",
+			"data_type": "integer",
+			"is_nullable": "NO",
+			"column_default": "0"
+		},
+		{
+			"table_name": "org_stages",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "name",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "slug",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "logo_url",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "is_active",
+			"data_type": "boolean",
+			"is_nullable": "YES",
+			"column_default": "true"
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "profile",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": "'productora'::text"
+		},
+		{
+			"table_name": "organizations",
+			"column_name": "primary_color",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "participants",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "participants",
+			"column_name": "name",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "participants",
+			"column_name": "role",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "participants",
+			"column_name": "email",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "participants",
+			"column_name": "is_active",
+			"data_type": "boolean",
+			"is_nullable": "YES",
+			"column_default": "true"
+		},
+		{
+			"table_name": "participants",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "participants",
+			"column_name": "org_id",
+			"data_type": "uuid",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "program_members",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "gen_random_uuid()"
+		},
+		{
+			"table_name": "program_members",
+			"column_name": "program_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "program_members",
+			"column_name": "user_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "program_members",
+			"column_name": "role",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": "'viewer'::text"
+		},
+		{
+			"table_name": "program_members",
+			"column_name": "slack_member_id",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "program_members",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "name",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "start_date",
+			"data_type": "date",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "work_modality",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": "'Lunes a Viernes'::text"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "status",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": "'active'::text"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "notes",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "slack_webhook_url",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "created_by",
+			"data_type": "uuid",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "updated_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "stage",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": "'incubadora'::text"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "project_type",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "content_type",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "logline",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "dev_process",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "existing_materials",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "whats_needed",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "estimated_cost",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "has_investment",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "confirmed_talent",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "producer",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "distribution_channel",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "target_end_date",
+			"data_type": "date",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "writers",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "genre",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "commercial_potential",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "cinematographic_potential",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "treatment_status",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "synopsis",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "script_notes",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "project_format",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "project_genre",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "cost_category_id",
+			"data_type": "integer",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "actual_cost",
+			"data_type": "bigint",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "google_drive_link",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "green_light",
+			"data_type": "boolean",
+			"is_nullable": "YES",
+			"column_default": "false"
+		},
+		{
+			"table_name": "programs",
+			"column_name": "director",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "cost_desarrollo",
+			"data_type": "bigint",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "cost_preproduccion",
+			"data_type": "bigint",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "cost_produccion",
+			"data_type": "bigint",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "cost_postproduccion",
+			"data_type": "bigint",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "cost_distribucion",
+			"data_type": "bigint",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "status_note",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "org_id",
+			"data_type": "uuid",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "client_name",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "programs",
+			"column_name": "slack_channel_id",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "settings",
+			"column_name": "key",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "settings",
+			"column_name": "value",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "settings",
+			"column_name": "updated_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "user_organizations",
+			"column_name": "id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": "uuid_generate_v4()"
+		},
+		{
+			"table_name": "user_organizations",
+			"column_name": "user_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "user_organizations",
+			"column_name": "org_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "user_organizations",
+			"column_name": "role",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": "'member'::text"
+		},
+		{
+			"table_name": "user_organizations",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		},
+		{
+			"table_name": "user_profiles",
+			"column_name": "user_id",
+			"data_type": "uuid",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "user_profiles",
+			"column_name": "email",
+			"data_type": "text",
+			"is_nullable": "NO",
+			"column_default": null
+		},
+		{
+			"table_name": "user_profiles",
+			"column_name": "full_name",
+			"data_type": "text",
+			"is_nullable": "YES",
+			"column_default": null
+		},
+		{
+			"table_name": "user_profiles",
+			"column_name": "created_at",
+			"data_type": "timestamp with time zone",
+			"is_nullable": "YES",
+			"column_default": "now()"
+		}
+	],
+	"reglas": [
+		{
+			"tabla": "activities",
+			"conname": "activities_cost_type_check",
+			"definicion": "CHECK ((cost_type = ANY (ARRAY['time'::text, 'fixed'::text])))"
+		},
+		{
+			"tabla": "activities",
+			"conname": "activities_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "activities",
+			"conname": "activities_predecessor_id_fkey",
+			"definicion": "FOREIGN KEY (predecessor_id) REFERENCES activities(id) ON DELETE SET NULL"
+		},
+		{
+			"tabla": "activities",
+			"conname": "activities_program_id_fkey",
+			"definicion": "FOREIGN KEY (program_id) REFERENCES programs(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "activities",
+			"conname": "activities_program_id_name_key",
+			"definicion": "UNIQUE (program_id, name)"
+		},
+		{
+			"tabla": "activities",
+			"conname": "activities_responsible_id_fkey",
+			"definicion": "FOREIGN KEY (responsible_id) REFERENCES participants(id) ON DELETE SET NULL"
+		},
+		{
+			"tabla": "activities",
+			"conname": "activities_status_check",
+			"definicion": "CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'delivered'::text, 'blocked'::text])))"
+		},
+		{
+			"tabla": "activity_catalog",
+			"conname": "activity_catalog_cost_type_check",
+			"definicion": "CHECK ((cost_type = ANY (ARRAY['time'::text, 'fixed'::text])))"
+		},
+		{
+			"tabla": "activity_catalog",
+			"conname": "activity_catalog_name_key",
+			"definicion": "UNIQUE (name)"
+		},
+		{
+			"tabla": "activity_catalog",
+			"conname": "activity_catalog_org_id_fkey",
+			"definicion": "FOREIGN KEY (org_id) REFERENCES organizations(id)"
+		},
+		{
+			"tabla": "activity_catalog",
+			"conname": "activity_catalog_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "activity_catalog",
+			"conname": "activity_catalog_stage_check",
+			"definicion": "CHECK ((stage = ANY (ARRAY['incubadora'::text, 'desarrollo'::text, 'preproduccion'::text, 'produccion'::text, 'postproduccion'::text, 'distribucion'::text])))"
+		},
+		{
+			"tabla": "activity_log",
+			"conname": "activity_log_activity_id_fkey",
+			"definicion": "FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "activity_log",
+			"conname": "activity_log_changed_by_fkey",
+			"definicion": "FOREIGN KEY (changed_by) REFERENCES auth.users(id)"
+		},
+		{
+			"tabla": "activity_log",
+			"conname": "activity_log_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "cost_categories",
+			"conname": "cost_categories_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "org_project_types",
+			"conname": "org_project_types_org_id_fkey",
+			"definicion": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "org_project_types",
+			"conname": "org_project_types_org_id_key_key",
+			"definicion": "UNIQUE (org_id, key)"
+		},
+		{
+			"tabla": "org_project_types",
+			"conname": "org_project_types_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "org_stages",
+			"conname": "org_stages_org_id_fkey",
+			"definicion": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "org_stages",
+			"conname": "org_stages_org_id_key_key",
+			"definicion": "UNIQUE (org_id, key)"
+		},
+		{
+			"tabla": "org_stages",
+			"conname": "org_stages_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "organizations",
+			"conname": "organizations_name_key",
+			"definicion": "UNIQUE (name)"
+		},
+		{
+			"tabla": "organizations",
+			"conname": "organizations_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "organizations",
+			"conname": "organizations_profile_check",
+			"definicion": "CHECK ((profile = ANY (ARRAY['elite'::text, 'productora'::text, 'independiente'::text])))"
+		},
+		{
+			"tabla": "organizations",
+			"conname": "organizations_slug_key",
+			"definicion": "UNIQUE (slug)"
+		},
+		{
+			"tabla": "participants",
+			"conname": "participants_email_key",
+			"definicion": "UNIQUE (email)"
+		},
+		{
+			"tabla": "participants",
+			"conname": "participants_org_id_fkey",
+			"definicion": "FOREIGN KEY (org_id) REFERENCES organizations(id)"
+		},
+		{
+			"tabla": "participants",
+			"conname": "participants_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "program_members",
+			"conname": "program_members_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "program_members",
+			"conname": "program_members_program_id_fkey",
+			"definicion": "FOREIGN KEY (program_id) REFERENCES programs(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "program_members",
+			"conname": "program_members_program_id_user_id_key",
+			"definicion": "UNIQUE (program_id, user_id)"
+		},
+		{
+			"tabla": "program_members",
+			"conname": "program_members_role_check",
+			"definicion": "CHECK ((role = ANY (ARRAY['admin'::text, 'producer'::text, 'collaborator'::text, 'viewer'::text])))"
+		},
+		{
+			"tabla": "program_members",
+			"conname": "program_members_user_id_fkey",
+			"definicion": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "programs",
+			"conname": "programs_cost_category_id_fkey",
+			"definicion": "FOREIGN KEY (cost_category_id) REFERENCES cost_categories(id)"
+		},
+		{
+			"tabla": "programs",
+			"conname": "programs_created_by_fkey",
+			"definicion": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+		},
+		{
+			"tabla": "programs",
+			"conname": "programs_name_key",
+			"definicion": "UNIQUE (name)"
+		},
+		{
+			"tabla": "programs",
+			"conname": "programs_org_id_fkey",
+			"definicion": "FOREIGN KEY (org_id) REFERENCES organizations(id)"
+		},
+		{
+			"tabla": "programs",
+			"conname": "programs_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "programs",
+			"conname": "programs_stage_check",
+			"definicion": "CHECK ((stage = ANY (ARRAY['incubadora'::text, 'desarrollo'::text, 'preproduccion'::text, 'produccion'::text, 'postproduccion'::text, 'distribucion'::text])))"
+		},
+		{
+			"tabla": "programs",
+			"conname": "programs_status_check",
+			"definicion": "CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'completed'::text, 'cancelled'::text])))"
+		},
+		{
+			"tabla": "settings",
+			"conname": "settings_pkey",
+			"definicion": "PRIMARY KEY (key)"
+		},
+		{
+			"tabla": "user_organizations",
+			"conname": "user_organizations_org_id_fkey",
+			"definicion": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "user_organizations",
+			"conname": "user_organizations_pkey",
+			"definicion": "PRIMARY KEY (id)"
+		},
+		{
+			"tabla": "user_organizations",
+			"conname": "user_organizations_role_check",
+			"definicion": "CHECK ((role = ANY (ARRAY['admin'::text, 'member'::text, 'viewer'::text])))"
+		},
+		{
+			"tabla": "user_organizations",
+			"conname": "user_organizations_user_id_fkey",
+			"definicion": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+		},
+		{
+			"tabla": "user_organizations",
+			"conname": "user_organizations_user_id_org_id_key",
+			"definicion": "UNIQUE (user_id, org_id)"
+		},
+		{
+			"tabla": "user_profiles",
+			"conname": "user_profiles_pkey",
+			"definicion": "PRIMARY KEY (user_id)"
+		},
+		{
+			"tabla": "user_profiles",
+			"conname": "user_profiles_user_id_fkey",
+			"definicion": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+		}
+	],
+	"seguridad": [
+		{
+			"tabla": "activity_catalog",
+			"protegida": true
+		},
+		{
+			"tabla": "programs",
+			"protegida": false
+		},
+		{
+			"tabla": "settings",
+			"protegida": false
+		},
+		{
+			"tabla": "cost_categories",
+			"protegida": false
+		},
+		{
+			"tabla": "program_members",
+			"protegida": false
+		},
+		{
+			"tabla": "participants",
+			"protegida": true
+		},
+		{
+			"tabla": "user_profiles",
+			"protegida": false
+		},
+		{
+			"tabla": "activities",
+			"protegida": false
+		},
+		{
+			"tabla": "organizations",
+			"protegida": false
+		},
+		{
+			"tabla": "user_organizations",
+			"protegida": false
+		},
+		{
+			"tabla": "activity_log",
+			"protegida": false
+		},
+		{
+			"tabla": "org_stages",
+			"protegida": false
+		},
+		{
+			"tabla": "org_project_types",
+			"protegida": false
+		}
+	],
+	"politicas": [
+		{
+			"tablename": "activity_catalog",
+			"policyname": "auth_full_access",
+			"cmd": "ALL",
+			"qual": "(auth.role() = 'authenticated'::text)",
+			"with_check": null
+		},
+		{
+			"tablename": "programs",
+			"policyname": "admins_delete_org_programs",
+			"cmd": "DELETE",
+			"qual": "(org_id IN ( SELECT user_organizations.org_id\n   FROM user_organizations\n  WHERE ((user_organizations.user_id = auth.uid()) AND (user_organizations.role = 'admin'::text))))",
+			"with_check": null
+		},
+		{
+			"tablename": "programs",
+			"policyname": "users_insert_org_programs",
+			"cmd": "INSERT",
+			"qual": null,
+			"with_check": "((org_id IN ( SELECT user_organizations.org_id\n   FROM user_organizations\n  WHERE ((user_organizations.user_id = auth.uid()) AND (user_organizations.role = ANY (ARRAY['admin'::text, 'member'::text]))))) OR (org_id IS NULL))"
+		},
+		{
+			"tablename": "programs",
+			"policyname": "users_see_org_programs",
+			"cmd": "SELECT",
+			"qual": "((org_id IN ( SELECT user_organizations.org_id\n   FROM user_organizations\n  WHERE (user_organizations.user_id = auth.uid()))) OR (org_id IS NULL))",
+			"with_check": null
+		},
+		{
+			"tablename": "programs",
+			"policyname": "users_update_org_programs",
+			"cmd": "UPDATE",
+			"qual": "((org_id IN ( SELECT user_organizations.org_id\n   FROM user_organizations\n  WHERE ((user_organizations.user_id = auth.uid()) AND (user_organizations.role = ANY (ARRAY['admin'::text, 'member'::text]))))) OR (org_id IS NULL))",
+			"with_check": null
+		},
+		{
+			"tablename": "participants",
+			"policyname": "auth_full_access",
+			"cmd": "ALL",
+			"qual": "(auth.role() = 'authenticated'::text)",
+			"with_check": null
+		},
+		{
+			"tablename": "activities",
+			"policyname": "auth_full_access",
+			"cmd": "ALL",
+			"qual": "(auth.role() = 'authenticated'::text)",
+			"with_check": null
+		},
+		{
+			"tablename": "organizations",
+			"policyname": "admins_update_own_org",
+			"cmd": "UPDATE",
+			"qual": "(id IN ( SELECT user_organizations.org_id\n   FROM user_organizations\n  WHERE ((user_organizations.user_id = auth.uid()) AND (user_organizations.role = 'admin'::text))))",
+			"with_check": null
+		},
+		{
+			"tablename": "organizations",
+			"policyname": "users_see_own_orgs",
+			"cmd": "SELECT",
+			"qual": "(id IN ( SELECT user_organizations.org_id\n   FROM user_organizations\n  WHERE (user_organizations.user_id = auth.uid())))",
+			"with_check": null
+		},
+		{
+			"tablename": "user_organizations",
+			"policyname": "admins_manage_memberships",
+			"cmd": "ALL",
+			"qual": "(org_id IN ( SELECT user_organizations_1.org_id\n   FROM user_organizations user_organizations_1\n  WHERE ((user_organizations_1.user_id = auth.uid()) AND (user_organizations_1.role = 'admin'::text))))",
+			"with_check": null
+		},
+		{
+			"tablename": "user_organizations",
+			"policyname": "users_see_own_memberships",
+			"cmd": "SELECT",
+			"qual": "(user_id = auth.uid())",
+			"with_check": null
+		},
+		{
+			"tablename": "activity_log",
+			"policyname": "auth_full_access",
+			"cmd": "ALL",
+			"qual": "(auth.role() = 'authenticated'::text)",
+			"with_check": null
+		}
+	],
+	"funciones": [
+		{
+			"proname": "get_user_id_by_email",
+			"definicion": "CREATE OR REPLACE FUNCTION public.get_user_id_by_email(p_email text)\n RETURNS uuid\n LANGUAGE sql\n SECURITY DEFINER\nAS $function$\n  SELECT id FROM auth.users WHERE lower(email) = lower(p_email) LIMIT 1;\n$function$\n"
+		},
+		{
+			"proname": "sync_user_profile",
+			"definicion": "CREATE OR REPLACE FUNCTION public.sync_user_profile()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nBEGIN\n  IF NEW.email IS NOT NULL THEN\n    BEGIN\n      INSERT INTO user_profiles (user_id, email)\n      VALUES (NEW.id, NEW.email)\n      ON CONFLICT (user_id) DO UPDATE SET email = NEW.email;\n    EXCEPTION WHEN OTHERS THEN\n      -- Si falla, no bloquear el update de auth\n      NULL;\n    END;\n  END IF;\n  RETURN NEW;\nEND;\n$function$\n"
+		}
+	]
+}
