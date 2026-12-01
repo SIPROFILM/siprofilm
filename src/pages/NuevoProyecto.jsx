@@ -91,6 +91,7 @@ export default function NuevoProyecto() {
       .single()
 
     if (pErr) {
+      console.error('Alta de proyecto:', pErr)
       setSaving(false)
       return setError(pErr.code === '23505'
         ? 'Ya existe un proyecto con ese título. Usa otro o revisa el Archivo.'
