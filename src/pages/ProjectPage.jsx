@@ -10,6 +10,7 @@ import CropMarks from '../components/ui/CropMarks'
 import Row from '../components/ui/Row'
 import Fold from '../components/ui/Fold'
 import Choice from '../components/ui/Choice'
+import UserBadge from '../components/ui/UserBadge'
 import TwoMonthCalendar from '../components/project/TwoMonthCalendar'
 import Carpeta, { carpetaCounts } from '../components/project/Carpeta'
 import Aplicaciones from '../components/project/Aplicaciones'
@@ -237,6 +238,7 @@ export default function ProjectPage() {
   return (
     <div className="cr" style={{ minHeight: '100vh' }}>
       <CropMarks />
+      <UserBadge />
       <main className="cr-wrap">
         <div className="cr-top">
           <span>
