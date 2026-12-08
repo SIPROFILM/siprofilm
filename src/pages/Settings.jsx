@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { PageHeader } from '../components/Layout'
-import { Settings2, MessageSquare, Send, CheckCircle2, AlertCircle, ExternalLink, Eye, EyeOff, Palette } from 'lucide-react'
+import { Settings2, MessageSquare, Send, CheckCircle2, AlertCircle, ExternalLink, Eye, EyeOff, Palette, Lock } from 'lucide-react'
 import { getSlackSettings, updateSlackSetting, sendDailySummary } from '../lib/slack'
 import { supabase } from '../lib/supabase'
 import { useOrg } from '../context/OrgContext'
+import { useAuth } from '../context/AuthContext'
 
 export default function Settings() {
   const [slackSettings, setSlackSettings] = useState({
@@ -63,6 +64,9 @@ export default function Settings() {
         title="Configuración"
         subtitle="Ajustes generales de SIPROFILM"
       />
+
+      {/* ====== Change Password ====== */}
+      <ChangePasswordSection />
 
       {/* ====== Branding ====== */}
       <BrandingSection />
@@ -252,6 +256,148 @@ export default function Settings() {
           <li>Crea un Incoming Webhook en Slack y pega la URL arriba</li>
           <li>Activa las notificaciones con el toggle</li>
         </ol>
+      </div>
+    </div>
+  )
+}
+
+/* ====== Change Password Section ====== */
+function ChangePasswordSection() {
+  const { user } = useAuth()
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showNew, setShowNew] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [result, setResult] = useState(null) // 'success' | 'error' | 'mismatch'
+
+  async function handleChangePassword() {
+    if (newPassword.length < 6) {
+      setResult('short')
+      setTimeout(() => setResult(null), 4000)
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setResult('mismatch')
+      setTimeout(() => setResult(null), 4000)
+      return
+    }
+
+    setSaving(true)
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    setSaving(false)
+
+    if (error) {
+      console.error('Error changing password:', error)
+      setResult('error')
+    } else {
+      setResult('success')
+      setNewPassword('')
+      setConfirmPassword('')
+    }
+    setTimeout(() => setResult(null), 4000)
+  }
+
+  return (
+    <div
+      className="rounded-lg overflow-hidden mb-6"
+      style={{ background: '#1c1a1b', border: '1px solid rgba(199,191,239,0.08)' }}
+    >
+      <div
+        className="px-6 py-4 flex items-center gap-3"
+        style={{ borderBottom: '1px solid rgba(199,191,239,0.08)' }}
+      >
+        <div className="w-8 h-8 bg-[#4B52EB] rounded-lg flex items-center justify-center">
+          <Lock size={16} className="text-white" />
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold font-display text-sf-cream">Cambiar contraseña</h2>
+          <p className="text-xs font-mono" style={{ color: 'rgba(240,231,228,0.4)' }}>
+            {user?.email}
+          </p>
+        </div>
+      </div>
+
+      <div className="p-6 space-y-4">
+        {/* New password */}
+        <div>
+          <label className="text-xs font-medium font-mono block mb-2" style={{ color: 'rgba(240,231,228,0.6)' }}>
+            Nueva contraseña
+          </label>
+          <div className="relative">
+            <input
+              type={showNew ? 'text' : 'password'}
+              value={newPassword}
+              onChange={e => setNewPassword(e.target.value)}
+              placeholder="Mínimo 6 caracteres"
+              className="w-full rounded-md px-3 py-2 text-sm font-mono pr-10 focus:outline-none focus:ring-1 focus:ring-sf-blue"
+              style={{ background: '#141213', border: '1px solid rgba(199,191,239,0.1)', color: '#F0E7E4' }}
+            />
+            <button
+              onClick={() => setShowNew(!showNew)}
+              className="absolute right-2 top-1/2 -translate-y-1/2"
+              style={{ color: 'rgba(240,231,228,0.4)' }}
+            >
+              {showNew ? <EyeOff size={14} /> : <Eye size={14} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Confirm password */}
+        <div>
+          <label className="text-xs font-medium font-mono block mb-2" style={{ color: 'rgba(240,231,228,0.6)' }}>
+            Confirmar contraseña
+          </label>
+          <div className="relative">
+            <input
+              type={showConfirm ? 'text' : 'password'}
+              value={confirmPassword}
+              onChange={e => setConfirmPassword(e.target.value)}
+              placeholder="Repite la contraseña"
+              className="w-full rounded-md px-3 py-2 text-sm font-mono pr-10 focus:outline-none focus:ring-1 focus:ring-sf-blue"
+              style={{ background: '#141213', border: '1px solid rgba(199,191,239,0.1)', color: '#F0E7E4' }}
+            />
+            <button
+              onClick={() => setShowConfirm(!showConfirm)}
+              className="absolute right-2 top-1/2 -translate-y-1/2"
+              style={{ color: 'rgba(240,231,228,0.4)' }}
+            >
+              {showConfirm ? <EyeOff size={14} /> : <Eye size={14} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Save + result */}
+        <div className="flex items-center gap-3 pt-2">
+          <button
+            onClick={handleChangePassword}
+            disabled={saving || !newPassword || !confirmPassword}
+            className="px-5 py-2 text-white text-sm rounded-md transition-colors font-medium font-mono disabled:opacity-50"
+            style={{ background: '#4B52EB' }}
+          >
+            {saving ? 'Guardando…' : 'Cambiar contraseña'}
+          </button>
+          {result === 'success' && (
+            <span className="text-xs font-mono flex items-center gap-1" style={{ color: '#D0ED40' }}>
+              <CheckCircle2 size={12} /> Contraseña actualizada
+            </span>
+          )}
+          {result === 'mismatch' && (
+            <span className="text-xs font-mono flex items-center gap-1" style={{ color: '#F92D97' }}>
+              <AlertCircle size={12} /> Las contraseñas no coinciden
+            </span>
+          )}
+          {result === 'short' && (
+            <span className="text-xs font-mono flex items-center gap-1" style={{ color: '#F92D97' }}>
+              <AlertCircle size={12} /> Mínimo 6 caracteres
+            </span>
+          )}
+          {result === 'error' && (
+            <span className="text-xs font-mono flex items-center gap-1" style={{ color: '#F92D97' }}>
+              <AlertCircle size={12} /> Error al cambiar contraseña
+            </span>
+          )}
+        </div>
       </div>
     </div>
   )
