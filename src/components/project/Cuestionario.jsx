@@ -17,7 +17,11 @@ function Texto({ q, value, disabled, onSave, placeholder }) {
     id: `q-${q.id}`, value: v, disabled, placeholder,
     onChange: e => setV(e.target.value), onBlur: commit,
   }
-  if (q.t === 'area') return <textarea rows={3} {...props} />
+  if (q.t === 'area') {
+    // El campo crece con el texto, para que una respuesta larga se lea completa.
+    const renglones = v.split('\n').reduce((n, linea) => n + Math.max(1, Math.ceil(linea.length / 42)), 0)
+    return <textarea rows={Math.min(Math.max(3, renglones), 16)} {...props} />
+  }
   return <input type="text" inputMode={q.t === 'number' ? 'numeric' : undefined} {...props} />
 }
 

@@ -428,3 +428,10 @@
 .cr-qrow .cr-opts{gap:4px 20px}
 .cr-qrow .cr-opt span{font-size:12.5px;white-space:normal}
 @media (max-width:720px){ .cr-qrow{grid-template-columns:1fr} }
+
+/* Quién está viendo la página: fijo en la esquina solo en pantallas muy anchas,
+   donde cabe en el margen. En las demás va arriba a la derecha, para no tapar
+   botones de la carpeta al pasar por encima. */
+@media (min-width:721px) and (max-width:1899px){
+  .cr-who{position:static;justify-content:flex-end;max-width:none;padding:18px 52px 0;background:transparent}
+}
