@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
 /* En la esquina: quién está viendo la página, y la salida. */
@@ -13,6 +13,7 @@ export default function UserBadge() {
   return (
     <div className="cr-who">
       <span title={user.email}>{user.email}</span>
+      <Link to="/cuenta">Clave</Link>
       <button type="button" onClick={salir}>Salir</button>
     </div>
   )

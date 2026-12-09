@@ -348,3 +348,7 @@
 .cr-del button:disabled{opacity:.45;cursor:default}
 .cr-del + .cr-sig{padding-top:5vh}
 @media (max-width:720px){ .cr-eq,.cr-eqnew{grid-template-columns:1fr} .cr-eq .go{justify-content:flex-start} }
+
+/* Mi cuenta: la liga "Clave" junto a "Salir" se ve igual que el botón */
+.cr-who a{color:var(--soft);text-decoration:none;border-bottom:1px dotted var(--soft);white-space:nowrap}
+.cr-who a:hover{color:var(--ink);border-bottom-color:var(--ink)}

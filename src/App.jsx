@@ -1,12 +1,13 @@
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
-import { OrgProvider } from './context/OrgContext'
+import { OrgProvider, useOrg } from './context/OrgContext'
 import Layout, { Legacy } from './components/Layout'
 import Login from './pages/Login'
 import Settings from './pages/Settings'
 import ProjectPage from './pages/ProjectPage'
 import ProjectIndex from './pages/ProjectIndex'
 import NuevoProyecto from './pages/NuevoProyecto'
+import Cuenta from './pages/Cuenta'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -41,7 +42,8 @@ function AppRoutes() {
           <Layout>
             <Routes>
               <Route index element={<ProjectIndex />} />
-              <Route path="configuracion" element={old(<Settings />)} />
+              <Route path="cuenta" element={<Cuenta />} />
+              <Route path="configuracion" element={<SoloAdmin>{old(<Settings />)}</SoloAdmin>} />
               {/* Las pantallas anteriores (Gestión, Dashboard, Programas, etc.) se retiraron:
                   sus direcciones viejas llevan a la página nueva. */}
               <Route path="programas/:id/gestion" element={<AGestion />} />
@@ -52,6 +54,13 @@ function AppRoutes() {
       } />
     </Routes>
   )
+}
+
+// Configuración (Slack, branding) es solo para la administradora de la empresa activa.
+function SoloAdmin({ children }) {
+  const { isAdmin, loading } = useOrg()
+  if (loading) return null
+  return isAdmin ? children : <Navigate to="/" replace />
 }
 
 // Quien tenga guardada la dirección vieja de Gestión llega a la página del proyecto.

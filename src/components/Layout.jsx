@@ -12,7 +12,7 @@ const adminItems = [
 
 export default function Layout({ children }) {
   const { user, signOut } = useAuth()
-  const { orgs, activeOrg, switchOrg } = useOrg()
+  const { orgs, activeOrg, switchOrg, isAdmin } = useOrg()
   const { groups, loading } = useProjects()
   const navigate = useNavigate()
   const location = useLocation()
@@ -76,7 +76,8 @@ export default function Layout({ children }) {
           </details>
         )}
 
-        {/* Administración: solo Configuración (empresas y etapas) */}
+        {/* Administración: solo la administradora (Configuración de Slack y empresa) */}
+        {isAdmin && (
         <details className="grp" open={adminItems.some(i => location.pathname.startsWith(i.to)) || undefined}>
           <summary><span className="nm">Administración</span></summary>
           <div style={{ margin: '6px 0 0 14px' }}>
@@ -93,9 +94,11 @@ export default function Layout({ children }) {
             ))}
           </div>
         </details>
+        )}
 
         <div className="foot">
           <div>{user?.email}</div>
+          <NavLink to="/cuenta" className={smallCls} style={{ marginTop: 8 }}>Cambiar clave</NavLink>
           <button type="button" className="cr-btn alt" style={{ fontSize: 10, marginTop: 8 }} onClick={handleSignOut}>
             Cerrar sesión
           </button>
