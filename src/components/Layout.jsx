@@ -59,9 +59,12 @@ export default function Layout({ children }) {
           <div className="grp"><div className="none">{loading ? '…' : 'Sin proyectos'}</div></div>
         )}
 
-        <div className="grp">
-          <Link to="/programas/nuevo" className="cr-btn" style={{ fontSize: 11 }}>+ Nuevo proyecto</Link>
-        </div>
+        {/* Dar de alta proyectos: solo la administradora */}
+        {isAdmin && (
+          <div className="grp">
+            <Link to="/programas/nuevo" className="cr-btn" style={{ fontSize: 11 }}>+ Nuevo proyecto</Link>
+          </div>
+        )}
 
         {/* Proyectos anteriores */}
         {archivedCount > 0 && (

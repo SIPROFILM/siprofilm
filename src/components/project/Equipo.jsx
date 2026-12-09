@@ -11,7 +11,7 @@ const rolLabel = r => ROLES[r] || (r === 'admin' ? 'Administra' : r)
 
 /* Equipo del proyecto: quién más puede entrar a esta página y con qué permiso.
    La persona necesita tener ya su cuenta de SIPROFILM. */
-export default function Equipo({ programId, programName, onCount }) {
+export default function Equipo({ programId, programName, onCount, canManage = false }) {
   const [members, setMembers] = useState(null)
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('collaborator')
@@ -68,25 +68,32 @@ export default function Equipo({ programId, programName, onCount }) {
   return (
     <div>
       {members.length === 0 && (
-        <p className="cr-note" style={{ margin: '0 0 10px' }}>Por ahora solo tú ves {programName}.</p>
+        <p className="cr-note" style={{ margin: '0 0 10px' }}>
+          {canManage ? `Por ahora solo tú ves ${programName}.` : 'Todavía no hay integrantes registrados.'}
+        </p>
       )}
       {members.map(m => (
         <div className="cr-ap cr-eq" key={m.id}>
           <span className="n">{m.nombre || m.email || 'Persona sin correo visible'}{m.nombre && m.email ? <small>{m.email}</small> : null}</span>
           <span className="r">
-            <select value={ROLES[m.role] ? m.role : ''} onChange={e => cambiarRol(m, e.target.value)} aria-label={`Permiso de ${m.email}`}>
-              {!ROLES[m.role] && <option value="">{rolLabel(m.role)}</option>}
-              {Object.entries(ROLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
+            {canManage ? (
+              <select value={ROLES[m.role] ? m.role : ''} onChange={e => cambiarRol(m, e.target.value)} aria-label={`Permiso de ${m.email}`}>
+                {!ROLES[m.role] && <option value="">{rolLabel(m.role)}</option>}
+                {Object.entries(ROLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            ) : <span className="cr-soft" style={{ fontSize: 10.5, letterSpacing: '.08em', textTransform: 'uppercase' }}>{rolLabel(m.role)}</span>}
           </span>
           <span className="go">
-            <button type="button" onClick={() => quitarMiembro(m)} onBlur={() => setQuitar('')}>
-              {quitar === m.id ? '¿Segura? Quitar' : 'Quitar'}
-            </button>
+            {canManage && (
+              <button type="button" onClick={() => quitarMiembro(m)} onBlur={() => setQuitar('')}>
+                {quitar === m.id ? '¿Segura? Quitar' : 'Quitar'}
+              </button>
+            )}
           </span>
         </div>
       ))}
 
+      {canManage && (
       <form className="cr-apnew cr-eqnew" onSubmit={agregar}>
         <input type="email" value={email} placeholder="Correo de la persona" aria-label="Correo de la persona"
                onChange={e => { setEmail(e.target.value); setMsg('') }} />
@@ -98,6 +105,7 @@ export default function Equipo({ programId, programName, onCount }) {
         </span>
         {msg && <small role="alert">{msg}</small>}
       </form>
+      )}
     </div>
   )
 }

@@ -29,7 +29,7 @@ function AppRoutes() {
 
       {/* Alta de proyecto: va antes que /programas/:id para que "nuevo" no se lea como un id */}
       <Route path="/programas/nuevo" element={
-        <ProtectedRoute><Layout><NuevoProyecto /></Layout></ProtectedRoute>
+        <ProtectedRoute><Layout><SoloAdmin><NuevoProyecto /></SoloAdmin></Layout></ProtectedRoute>
       } />
 
       {/* Página de proyecto: pantalla completa, sin menú lateral */}
@@ -56,7 +56,7 @@ function AppRoutes() {
   )
 }
 
-// Configuración (Slack, branding) es solo para la administradora de la empresa activa.
+// Configuración (Slack, branding) y el alta de proyectos son solo para la administradora.
 function SoloAdmin({ children }) {
   const { isAdmin, loading } = useOrg()
   if (loading) return null

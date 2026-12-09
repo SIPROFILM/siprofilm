@@ -367,3 +367,64 @@
   .cr-index .cr-plist .t{font-size:16px}
   .cr-index .cr-plist .m{white-space:normal}
 }
+
+/* Portada: avance de carpeta y próxima entrega de cada proyecto */
+.cr-index .cr-plist .t small{display:block;font-size:10px;letter-spacing:.12em;color:var(--soft);margin-top:1px}
+.cr-index .cr-plist .m{display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.cr-index .cr-plist .m .late{color:var(--stop)}
+@media (max-width:720px){ .cr-index .cr-plist .m{justify-content:flex-start} }
+
+/* Lo que sigue: próximas entregas, a la vista */
+.cr-next{padding:7vh 0 0}
+.cr-next .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:10px}
+.cr-next .hd .cr-h2{margin:0}
+.cr-next .chips,.cr-q .lang{display:flex;flex-wrap:wrap;gap:4px 18px}
+.cr-next .chips button,.cr-q .lang button{font:inherit;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;background:none;border:0;border-bottom:1px solid transparent;color:var(--soft);padding:0 0 2px;cursor:pointer}
+.cr-next .chips button.on,.cr-q .lang button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.cr-next .chips button:focus-visible,.cr-q .lang button:focus-visible,.cr-next .go:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.cr-next ol{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}
+.cr-next li{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:2px 18px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule)}
+.cr-next .d{text-align:right;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-next .d.late{color:var(--stop)}
+.cr-next .t{text-transform:uppercase;font-size:13px;overflow-wrap:anywhere}
+.cr-next .t small{display:block;color:var(--soft);font-size:10px;letter-spacing:.14em}
+.cr-next .go{font:inherit;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;background:none;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:2px 11px 2px 12px;line-height:1.5;cursor:pointer;white-space:nowrap}
+.cr-next .go:hover{background:var(--ink);color:var(--paper)}
+@media (max-width:720px){
+  .cr-next li{grid-template-columns:minmax(0,1fr) auto}
+  .cr-next .d{grid-column:1 / -1;text-align:left}
+}
+
+/* Calendario: llevarlo a Google, Apple u Outlook */
+.cr-calsync{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-top:26px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.cr-calsync .lb{color:var(--soft)}
+.cr-calsync a,.cr-calsync button{font:inherit;letter-spacing:inherit;text-transform:uppercase;background:none;border:0;border-bottom:1px solid var(--ink);color:var(--ink);padding:0 0 1px;cursor:pointer;text-decoration:none;border-radius:0}
+.cr-calsync small{flex-basis:100%;color:var(--soft);font-size:10px;letter-spacing:.1em}
+@media print{.cr-calsync{display:none}}
+
+/* Carpeta: "Ligar" es un botón, y en teléfono cada documento muestra quién y cuándo */
+.cr-fx .mob{display:none}
+.cr-fx .go button.hint{font:inherit;letter-spacing:inherit;text-transform:uppercase;background:none;border:0;border-bottom:1px dotted var(--soft);color:var(--soft);padding:0;cursor:pointer;border-radius:0}
+.cr-fx .go button.hint:hover{color:var(--ink);border-bottom-color:var(--ink)}
+@media (max-width:720px){
+  .cr-fx .mob{display:block;grid-column:2 / -1;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+  .cr-fx .mob.late{color:var(--stop)}
+}
+
+/* Cuestionario "Punto de partida" */
+.cr-qtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:8px}
+.cr-qrow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:4px 18px;align-items:start;padding:9px 0}
+.cr-qrow label{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;line-height:1.5;padding-top:4px}
+.cr-qrow label.ok::before{content:"\25CF";margin-right:7px}
+.cr-qrow label.no{color:var(--soft)}
+.cr-qrow label.no::before{content:"\25CB";margin-right:7px}
+.cr-qrow label small{color:var(--soft)}
+.cr-qrow .a{min-width:0}
+.cr-qrow .a input,.cr-qrow .a textarea{width:100%;font:inherit;font-size:14px;color:var(--black);background:transparent;border:0;border-bottom:1px solid var(--rule);padding:3px 0 4px;border-radius:0}
+.cr-qrow .a textarea{resize:vertical}
+.cr-qrow .a input:focus,.cr-qrow .a textarea:focus{outline:none;border-bottom-color:var(--ink);background:var(--wash)}
+.cr-qrow .a .h{display:block;margin-top:4px;color:var(--soft);font-size:10px;letter-spacing:.08em}
+.cr-qrow .a .hand{color:var(--black);white-space:pre-line}
+.cr-qrow .cr-opts{gap:4px 20px}
+.cr-qrow .cr-opt span{font-size:12.5px;white-space:normal}
+@media (max-width:720px){ .cr-qrow{grid-template-columns:1fr} }

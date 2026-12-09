@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { dayMonth, safeUrl, todayIso } from '../../lib/project'
 
 /* Estados de un documento de carpeta: un solo camino, más "No aplica". */
@@ -34,7 +34,7 @@ export function buildGroups(docs) {
 }
 
 /* Campo de texto que guarda al salir, solo si cambió */
-function Field({ label, value, onSave, type = 'text', placeholder, validate, area = false, autoFocus = false, onDone }) {
+function Field({ label, value, onSave, type = 'text', placeholder, validate, area = false, autoFocus = false, onDone, inputRef }) {
   const [v, setV] = useState(value || '')
   const [err, setErr] = useState('')
   useEffect(() => { setV(value || '') }, [value])
@@ -54,19 +54,19 @@ function Field({ label, value, onSave, type = 'text', placeholder, validate, are
   return (
     <label className="cr-ed">
       <b>{label}</b>
-      {area ? <textarea rows={2} {...props} /> : <input type={type} {...props} />}
+      {area ? <textarea rows={2} ref={inputRef} {...props} /> : <input type={type} ref={inputRef} {...props} />}
       {err && <small role="alert">{err}</small>}
     </label>
   )
 }
 
 /* Liga de Drive: una vez puesta, no se muestra la dirección, solo "Abrir" y "Editar". */
-function LinkField({ label, value, placeholder, onSave }) {
+function LinkField({ label, value, placeholder, onSave, inputRef }) {
   const [editing, setEditing] = useState(false)
   const url = safeUrl(value)
   if (!url || editing) {
     return <Field label={label} value={value} placeholder={placeholder} validate={u => !!safeUrl(u)}
-                  autoFocus={editing} onSave={onSave} onDone={() => setEditing(false)} />
+                  autoFocus={editing} onSave={onSave} onDone={() => setEditing(false)} inputRef={inputRef} />
   }
   return (
     <div className="cr-ed cr-lk">
@@ -112,15 +112,26 @@ function AddLine({ label, placeholder, onAdd }) {
 }
 
 /* Un renglón: lo esencial a la vista; lo demás (y la edición) se abre con un clic. */
-function DocRow({ doc, perms, actions, isChild = false }) {
+function DocRow({ doc, perms, actions, people = {}, isChild = false }) {
   const [confirm, setConfirm] = useState(false)
+  const detRef = useRef(null)
+  const linkRef = useRef(null)
   const kids = doc.children || []
   const k = carpetaCounts(kids)
   const url = safeUrl(doc.liga_final) || safeUrl(doc.liga_editable)
   const na = doc.estado === 'no_aplica'
   const late = doc.fecha_limite && doc.fecha_limite < todayIso() && doc.estado !== 'listo' && !na
   const hasMore = perms.deliver || doc.especificacion || doc.notas || kids.length > 0 || url
-  const isUrl = u => !!safeUrl(u)
+  // En teléfono no caben las columnas de responsable y fecha: van en un renglón propio.
+  const mob = na ? '' : [!isChild && doc.responsables, doc.fecha_limite && dayMonth(doc.fecha_limite)].filter(Boolean).join(' · ')
+
+  // "Ligar" abre el documento y deja el cursor listo para pegar la liga de Drive.
+  function ligar(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    if (detRef.current) detRef.current.open = true
+    setTimeout(() => linkRef.current?.focus(), 0)
+  }
 
   const head = (
     <>
@@ -138,15 +149,16 @@ function DocRow({ doc, perms, actions, isChild = false }) {
       <span className="go">
         {url
           ? <a href={url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Abrir ↗</a>
-          : (perms.deliver && !na ? <span className="hint">Ligar</span> : null)}
+          : (perms.deliver && !na ? <button type="button" className="hint" onClick={ligar}>Ligar</button> : null)}
       </span>
+      {mob && <span className={late ? 'mob late' : 'mob'}>{mob}</span>}
     </>
   )
   const rowCls = `cr-fx${isChild ? ' kid' : ''}${na ? ' na' : ''}`
-  if (!hasMore) return <div className={rowCls}>{head}</div>
+  if (!hasMore) return <div className={rowCls} id={`doc-${doc.id}`}>{head}</div>
 
   return (
-    <details className="cr-fxd">
+    <details className="cr-fxd" id={`doc-${doc.id}`} ref={detRef}>
       <summary className={rowCls}>{head}</summary>
       <div className="cr-fxin">
         {doc.especificacion && <p><b>Lo que pide</b><span>{doc.especificacion}</span></p>}
@@ -168,7 +180,7 @@ function DocRow({ doc, perms, actions, isChild = false }) {
                      onSave={v => actions.update(doc, { responsables: v })} />
             )}
             <LinkField label="Liga al editable" value={doc.liga_editable} placeholder="Pega aquí la liga de Drive"
-                       onSave={v => actions.update(doc, { liga_editable: v })} />
+                       inputRef={linkRef} onSave={v => actions.update(doc, { liga_editable: v })} />
             <LinkField label="Liga al final" value={doc.liga_final} placeholder="PDF o versión que se entrega"
                        onSave={v => actions.update(doc, { liga_final: v })} />
             <Field label="Notas" area value={doc.notas} placeholder="Qué falta, quién lo trae"
@@ -187,7 +199,11 @@ function DocRow({ doc, perms, actions, isChild = false }) {
           </>
         )}
 
-        {kids.map(ch => <DocRow key={ch.id} doc={ch} perms={perms} actions={actions} isChild />)}
+        {doc.updated_by && doc.updated_at && (
+          <p><b>Último cambio</b><span>{[dayMonth(doc.updated_at), people[doc.updated_by]].filter(Boolean).join(' · ')}</span></p>
+        )}
+
+        {kids.map(ch => <DocRow key={ch.id} doc={ch} perms={perms} actions={actions} people={people} isChild />)}
 
         {perms.manage && !isChild && (
           <AddLine label="+ Agregar dentro" placeholder={`Sub-documento de ${doc.codigo || doc.nombre}`}
@@ -213,7 +229,7 @@ function DocRow({ doc, perms, actions, isChild = false }) {
  * perms:   { manage, deliver }  (producción / equipo creativo)
  * actions: { update(doc, cambios), add({ parent | grupo, grupoNombre, nombre }), remove(doc) }
  */
-export default function Carpeta({ docs, perms = { manage: false, deliver: false }, actions = {} }) {
+export default function Carpeta({ docs, perms = { manage: false, deliver: false }, actions = {}, people = {} }) {
   const groups = buildGroups(docs)
   if (groups.length === 0 && !perms.manage) {
     return <p className="cr-note" style={{ margin: 0 }}>Esta carpeta todavía no tiene documentos.</p>
@@ -229,7 +245,7 @@ export default function Carpeta({ docs, perms = { manage: false, deliver: false 
               <span className="ct">{k.done} de {k.total} listos</span>
             </summary>
             <div className="cr-in">
-              {g.docs.map(d => <DocRow key={d.id} doc={d} perms={perms} actions={actions} />)}
+              {g.docs.map(d => <DocRow key={d.id} doc={d} perms={perms} actions={actions} people={people} />)}
               {perms.manage && (
                 <AddLine label="+ Agregar documento" placeholder={`Nuevo documento en ${g.key}`}
                          onAdd={nombre => actions.add({ grupo: g.key, grupoNombre: g.name, nombre })} />

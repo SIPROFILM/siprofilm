@@ -19,6 +19,9 @@ import Logos from '../components/project/Logos'
 import Equipo from '../components/project/Equipo'
 import Foto from '../components/project/Foto'
 import Aplicaciones from '../components/project/Aplicaciones'
+import Cuestionario from '../components/project/Cuestionario'
+import Sigue, { abrirEnPagina } from '../components/project/Sigue'
+import CalendarioLigas from '../components/project/CalendarioLigas'
 import ConvocatoriaFields, { toCarpetaConfig } from '../components/project/ConvocatoriaFields'
 import { crearCarpeta, loadCatalog, nombreConvocatoria } from '../lib/convocatorias'
 import {
@@ -47,6 +50,8 @@ export default function ProjectPage() {
   const [loading, setLoading]       = useState(true)
   const [saveError, setSaveError]   = useState('')
   const [teamCount, setTeamCount]   = useState(null)
+  const [people, setPeople]         = useState({})     // { user_id: nombre } de quien ha movido documentos
+  const [cuest, setCuest]           = useState(null)   // { done, total } del cuestionario
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -69,6 +74,19 @@ export default function ProjectPage() {
     load()
     return () => { alive = false }
   }, [id])
+
+  // Nombres de quienes han cambiado documentos, para mostrar "Último cambio"
+  const editores = useMemo(() => [...new Set(docs.map(d => d.updated_by).filter(Boolean))].sort().join(','), [docs])
+  useEffect(() => {
+    if (!editores) return
+    let alive = true
+    supabase.from('user_profiles').select('user_id, email, full_name').in('user_id', editores.split(','))
+      .then(({ data }) => {
+        if (!alive || !data) return
+        setPeople(Object.fromEntries(data.map(p => [p.user_id, p.full_name || p.email])))
+      })
+    return () => { alive = false }
+  }, [editores])
 
   // Las etapas y los tipos dependen de la empresa activa: se alinea con la del proyecto
   useEffect(() => {
@@ -145,6 +163,9 @@ export default function ProjectPage() {
   const kDocs = carpetaCounts(docsReales)
   const delivered = activities.filter(a => a.status === 'delivered').length
   const left = daysUntil(closing)
+
+  // El cuestionario de punto de partida es para películas; un acervo no lo lleva.
+  const conCuestionario = program.formato !== 'acervo'
 
   const driveUrl = safeUrl(program.google_drive_link)
   const materialCount = (driveUrl ? 1 : 0) + (program.existing_materials ? 1 : 0) + (Array.isArray(program.materiales) ? program.materiales.length : 0)
@@ -260,7 +281,8 @@ export default function ProjectPage() {
             <Link to="/">SIPROFILM</Link> / {org ? org.name : 'Empresa por definir'}
             {program.archivado ? ' / Archivo' : ''}
           </span>
-          {canManage && (
+          {/* Archivar un proyecto: solo la administradora */}
+          {isMaster && (
             <span style={{ display: 'flex', gap: 22 }}>
               <button type="button" className="cr-linkbtn" onClick={() => setArchivado(!program.archivado)}>
                 {program.archivado ? 'Reactivar' : 'Archivar'}
@@ -290,7 +312,16 @@ export default function ProjectPage() {
             {principales.length > 0
               ? principales.map(c => <span key={c.id}>{c.nombre.split(' · ')[0]}{c.anio ? ` ${c.anio}` : ''}</span>)
               : (tipo && <span>{tipo}</span>)}
-            {stages.length > 0 && stageIndex >= 0 && (
+            {/* Cinco puntos que se llenan con el avance de la carpeta; sin carpeta, las etapas del proyecto */}
+            {docsReales.length > 0 ? (
+              <span className="cr-dots" role="img" aria-label={`Carpeta: ${kDocs.done} de ${kDocs.total} documentos listos`}>
+                {[0, 1, 2, 3, 4].map(j => {
+                  const z = 8 + j * 4
+                  const on = kDocs.done > 0 && kDocs.done / kDocs.total > j / 5
+                  return <i key={j} className={on ? 'on' : undefined} style={{ width: z, height: z }} />
+                })}
+              </span>
+            ) : stages.length > 0 && stageIndex >= 0 && (
               <span className="cr-dots" role="img" aria-label={`Etapa ${stageIndex + 1} de ${stages.length}: ${stageName}`}>
                 {stages.map((s, j) => {
                   const z = 8 + j * (stages.length > 6 ? 2 : 4)
@@ -311,13 +342,37 @@ export default function ProjectPage() {
           </div>
         </div>
 
+        {/* Lo que sigue: las próximas entregas, sin tener que abrir la carpeta */}
+        <Sigue
+          docs={docs}
+          storageKey={`siprofilm-area-${id}`}
+          primero={conCuestionario && cuest && cuest.done < cuest.total ? (
+            <li key="cuestionario">
+              <span className="d">Ya</span>
+              <span className="t">
+                Contestar el cuestionario
+                <small>{cuest.done} de {cuest.total} contestadas · Dirección y guion</small>
+              </span>
+              <button type="button" className="go" onClick={() => abrirEnPagina('fold-cuestionario')}>Abrir</button>
+            </li>
+          ) : null}
+        />
+
         {/* Calendario de dos meses */}
         <TwoMonthCalendar due={due} closing={closing} />
+        <CalendarioLigas program={program} />
 
         {saveError && <p className="cr-err" role="alert" style={{ marginTop: 30 }}>{saveError}</p>}
 
         {/* Secciones plegadas */}
         <div className="cr-folds">
+          {conCuestionario && (
+            <Fold id="fold-cuestionario" name="Cuestionario"
+                  count={cuest ? `${cuest.done} de ${cuest.total} contestadas` : 'Punto de partida'}>
+              <Cuestionario programId={id} userId={user?.id} canAnswer={canDeliver} onCount={setCuest} />
+            </Fold>
+          )}
+
           {principales.map(c => {
             const propios = docs.filter(d => d.convocatoria_id === c.id)
             const k = carpetaCounts(propios.filter(d => !d.parent_id))
@@ -338,7 +393,7 @@ export default function ProjectPage() {
                     ) : RESULTADO[c.estado]}
                   </Row>
                 </div>
-                <Carpeta docs={propios} perms={perms}
+                <Carpeta docs={propios} perms={perms} people={people}
                          actions={{ ...docActions, add: args => docActions.add({ ...args, convocatoriaId: c.id }) }} />
                 {/* Borrar una carpeta completa: solo la administradora (SQL 016 lo respalda) */}
                 {isMaster && <QuitarCarpeta onConfirm={() => removeConv(c)} />}
@@ -381,11 +436,9 @@ export default function ProjectPage() {
             </Fold>
           )}
 
-          {canManage && (
-            <Fold name="Equipo" count={teamCount === null ? 'Quién entra a esta página' : teamCount === 0 ? 'Solo tú' : `${teamCount} ${teamCount === 1 ? 'persona' : 'personas'}`}>
-              <Equipo programId={id} programName={program.name} onCount={setTeamCount} />
-            </Fold>
-          )}
+          <Fold name="Equipo" count={teamCount === null ? 'Quién entra a esta página' : teamCount === 0 ? (canManage ? 'Solo tú' : 'Sin integrantes') : `${teamCount} ${teamCount === 1 ? 'persona' : 'personas'}`}>
+            <Equipo programId={id} programName={program.name} onCount={setTeamCount} canManage={canManage} />
+          </Fold>
 
           <Fold name="Ficha completa" count="Créditos y logline">
             <Ficha
