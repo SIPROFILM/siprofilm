@@ -32,11 +32,13 @@ export default function ProjectIndex() {
           </div>
         )}
 
-        {withProjects.map(g => (
-          <section className="org" key={g.org.id}>
-            <h2 className="cr-h2">{g.org.name}</h2>
-            {g.current.map(p => (
-              <Link key={p.id} to={`/programas/${p.id}`} className="pj">
+        {/* Lista corrida: todos los proyectos a la vista. La empresa va como etiqueta
+            a la izquierda, solo en el primer renglón de cada una (estilo créditos). */}
+        {withProjects.length > 0 && (
+          <div className="cr-plist">
+            {withProjects.map(g => g.current.map((p, i) => (
+              <Link key={p.id} to={`/programas/${p.id}`} className={i === 0 ? 'pj first' : 'pj'}>
+                <span className="o">{i === 0 ? g.org.name : ''}</span>
                 <span className="t">{p.name}</span>
                 <span className="m">
                   {[
@@ -46,9 +48,9 @@ export default function ProjectIndex() {
                   ].filter(Boolean).join(' · ')}
                 </span>
               </Link>
-            ))}
-          </section>
-        ))}
+            )))}
+          </div>
+        )}
       </div>
     </div>
   )

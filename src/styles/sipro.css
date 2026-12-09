@@ -352,3 +352,18 @@
 /* Mi cuenta: la liga "Clave" junto a "Salir" se ve igual que el botón */
 .cr-who a{color:var(--soft);text-decoration:none;border-bottom:1px dotted var(--soft);white-space:nowrap}
 .cr-who a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* Índice compacto: todos los proyectos caben en una pantalla.
+   Empresa a la izquierda (solo en su primer proyecto), título y datos a la derecha. */
+.cr-index .cr-plist{margin-top:7vh;border-top:1px solid var(--ink)}
+.cr-index .cr-plist a.pj{grid-template-columns:150px minmax(0,1fr) auto;gap:2px 20px;padding:9px 0}
+.cr-index .cr-plist a.pj.first{border-top:1px solid var(--rule);margin-top:-1px}
+.cr-index .cr-plist .o{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);text-align:right;line-height:1.6}
+.cr-index .cr-plist .t{font-size:17px}
+@media (max-width:720px){
+  .cr-index .cr-plist a.pj{grid-template-columns:1fr;gap:1px;padding:11px 0}
+  .cr-index .cr-plist .o{text-align:left}
+  .cr-index .cr-plist .o:empty{display:none}
+  .cr-index .cr-plist .t{font-size:16px}
+  .cr-index .cr-plist .m{white-space:normal}
+}

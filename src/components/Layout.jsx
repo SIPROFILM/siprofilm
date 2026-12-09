@@ -46,16 +46,18 @@ export default function Layout({ children }) {
         <Link to="/" className="brand">SIPROFILM</Link>
 
         {/* Proyectos actuales, por empresa */}
-        {groups.map(g => (
+        {/* Las empresas sin proyectos actuales no se listan: solo hacen ruido. */}
+        {groups.filter(g => g.current.length > 0).map(g => (
           <div className="grp" key={g.org.id}>
             <h4>{g.org.name}</h4>
-            {g.current.length === 0
-              ? <div className="none">{loading ? '…' : 'Sin proyectos'}</div>
-              : g.current.map(p => (
-                  <NavLink key={p.id} to={`/programas/${p.id}`} className={itemCls}>{p.name}</NavLink>
-                ))}
+            {g.current.map(p => (
+              <NavLink key={p.id} to={`/programas/${p.id}`} className={itemCls}>{p.name}</NavLink>
+            ))}
           </div>
         ))}
+        {groups.every(g => g.current.length === 0) && (
+          <div className="grp"><div className="none">{loading ? '…' : 'Sin proyectos'}</div></div>
+        )}
 
         <div className="grp">
           <Link to="/programas/nuevo" className="cr-btn" style={{ fontSize: 11 }}>+ Nuevo proyecto</Link>
