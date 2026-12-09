@@ -294,7 +294,8 @@ export default function ProjectPage() {
         {/* Encabezado */}
         <div className="cr-hero">
           <div>
-            <h1 className="cr-h1">{program.name}</h1>
+            {/* El tamaño del título se ajusta a su palabra más larga, para que ninguna se parta */}
+            <h1 className="cr-h1" style={{ '--w': Math.max(1, ...program.name.split(/\s+/).map(w => w.length)) }}>{program.name}</h1>
             <div className="cr-block">
               <Row label="Dirección">{program.director}</Row>
               <Row label="Tipo">{tipo}</Row>

@@ -435,3 +435,9 @@
 @media (min-width:721px) and (max-width:1899px){
   .cr-who{position:static;justify-content:flex-end;max-width:none;padding:18px 52px 0;background:transparent}
 }
+
+/* Título del proyecto: nunca parte una palabra a la mitad. La letra se achica lo
+   necesario para que la palabra más larga (--w letras) quepa en su columna. */
+.cr-hero>div:first-child{container-type:inline-size}
+.cr-h1{overflow-wrap:break-word}
+.cr-hero .cr-h1{font-size:min(clamp(40px,8.4vw,86px), calc(100cqw / (var(--w, 8) * .67)))}
